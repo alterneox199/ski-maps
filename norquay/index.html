@@ -487,11 +487,11 @@ setInterval(()=>{renderPanel();paint()},60000);
 let fromFile=false;
 async function loadFile(){try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
   if(d&&typeof d==='object'&&d.updatedAt&&(!S||new Date(d.updatedAt)>new Date(S.updatedAt))){S=d;fromFile=true;refresh()}}catch(_){}}
-loadFile();setInterval(loadFile,5*60000);
+const firstLoad=loadFile();setInterval(loadFile,5*60000);
 (async()=>{
   const timer=setTimeout(()=>{if(!S){statusMsg='The live report can’t be reached yet — showing the map only.';renderPanel()}},10000);
   const cl=window.claude; const db=cl&&cl.use?await cl.use('db').catch(()=>null):null;
-  if(!db){clearTimeout(timer);if(!S){statusMsg='Live status isn’t available right now — showing the map only.';renderPanel()}return}
+  if(!db){clearTimeout(timer);await firstLoad;if(!S){statusMsg='Live status isn’t available right now — showing the map only.';renderPanel()}return}
   db.doc('status/current').onSnapshot(snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
     if(snap.exists){const d=snap.data();if(d&&typeof d==='object'&&(!S||!S.updatedAt||!d.updatedAt||new Date(d.updatedAt)>=new Date(S.updatedAt))){S=d;fromFile=false}}
