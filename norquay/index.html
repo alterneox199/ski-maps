@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14263d">
+<title>Norquay Live Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a base-lodge status board you check on the chairlift — glanceable, high contrast, thumb-sized.
+   IDEA: the trail map at the bottom of the lift with today's open terrain lit up.
+   PICTURE: the mountain itself, full screen on a phone; open runs bold in their colours on white corridors, closed runs dimmed, running lifts with moving chairs.
+   COLOUR and TYPE: night-slate band, snow white, spruce forest, lift red; Overpass (highway-sign lettering), big and bold.
+   LAYOUT: phone = header, Map/Runs/Lifts tabs, one full-height view; desktop = map left, lifts + runs right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5f8,#0b131e);--ink:light-dark(#08131d,#f3f7fb);--mute:light-dark(#3b4d5e,#b4c2d0);
+--panel:light-dark(#ffffff,#121d2b);--line:light-dark(#c9d3dc,#2a3d54);
+--band:#14263d;--bandink:#eef3f8;
+--sky1:light-dark(#9fb8cf,#0b1626);--sky2:light-dark(#dbe6ef,#1c2c40);
+--rock:light-dark(#e9eef2,#3a4a5c);--forest:light-dark(#2d5639,#13261b);--tree:light-dark(#22472e,#0c1b12);
+--snow:light-dark(#ffffff,#e3eaf1);--closed:light-dark(#b9c4ce,#8d9cab);
+--green:#0b8a3e;--blue:#0a55c4;--black:#000000;--red:#e01b1b;--amber:#e09a12;
+--lw:5.5px;--cw:12px;--fsp:14;--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.hd{background:var(--band);color:var(--bandink);padding:14px max(3vw,14px) 12px}
+.top{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;justify-content:space-between;max-width:1500px;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800}
+.stamp{font-size:14px;color:#d3dee9}.stamp b{color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;max-width:1500px;margin:10px auto 0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips li{flex:none;background:#ffffff1c;border:1px solid #ffffff33;border-radius:10px;padding:5px 11px;font-size:13px;color:#dfe8f1;line-height:1.2}
+.chips b{display:block;font-size:20px;color:#fff;font-weight:800;white-space:nowrap}
+.warn{max-width:1500px;margin:10px auto 0;background:#e09a1229;border:1px solid #e09a1270;color:#ffe1a6;border-radius:10px;padding:7px 11px;font-size:14px}
+.warn:empty{display:none}
+.tabs{display:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"map lifts" "map runs";grid-template-rows:auto 1fr;gap:16px;max-width:1500px;margin:0 auto;padding:16px max(2vw,12px)}
+#vMap{grid-area:map}#vLifts{grid-area:lifts}#vRuns{grid-area:runs}
+.mapwrap{position:relative;background:var(--forest);border-radius:14px;overflow:hidden;border:1px solid var(--line);height:calc(100vh - 170px);min-height:520px;max-height:960px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 8px;font-size:19px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.box h2 small{font-weight:600;font-size:13px;color:var(--mute)}
+#vRuns{display:flex;flex-direction:column;min-height:0}
+#runs{overflow:auto;margin:0 -8px;padding:0 8px;max-height:calc(100vh - 560px);min-height:260px}
+/* phone */
+@media(max-width:899px){
+  :root{--lw:6.5px;--cw:14px;--fsp:16}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  .hd{padding:10px 14px 10px;flex:none}
+  h1{font-size:26px}
+  .stamp{font-size:13px}
+  .chips{margin-top:8px}.chips li{padding:4px 10px}.chips b{font-size:18px}
+  .tabs{display:flex;flex:none;gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:800;font-size:16px;cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+  .tabs small{font-weight:600;opacity:.8;font-size:13px}
+  .app{flex:1;display:block;padding:0;margin:0;max-width:none;min-height:0;position:relative}
+  .app>section{position:absolute;inset:0;display:none!important}
+  body[data-view=map] #vMap,body[data-view=runs] #vRuns,body[data-view=lifts] #vLifts{display:flex!important}
+  .mapwrap{height:auto;min-height:0;max-height:none;border-radius:0;border:0}
+  .box{border-radius:0;border:0;overflow:auto;padding:14px 14px calc(18px + var(--safe-b));flex-direction:column}
+  #runs{max-height:none;overflow:visible;flex:1}
+}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block;user-select:none;-webkit-user-select:none}
+#map.drag{cursor:grabbing}
+.ctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:44px;height:44px;font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0 10px;box-shadow:0 2px 8px #0002}
+.btn.sm{font-size:14px}
+.btn[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.bar{position:absolute;top:10px;left:10px;right:64px;display:flex;flex-wrap:wrap;gap:6px}
+button:focus-visible,input:focus-visible,.row:focus-visible,.lift:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.legend{position:absolute;left:10px;bottom:10px;width:max-content;max-width:min(400px,calc(100% - 84px))!important;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:auto auto;gap:5px 16px;box-shadow:0 6px 18px #0003;max-width:calc(100% - 84px)}
+.legend[hidden]{display:none}
+@media(max-width:899px){.legend{bottom:auto;top:62px}}
+.legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend .hint{grid-column:1/-1;white-space:normal;color:var(--mute);font-size:13px;margin-top:2px}
+.sw{width:24px;height:5px;border-radius:3px;display:inline-block;flex:none}
+.card{position:absolute;left:10px;right:64px;bottom:calc(10px + var(--safe-b));max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px #0004}
+.card[hidden]{display:none}
+.card h3{margin:0 44px 2px 0;font-size:20px;line-height:1.2;display:flex;gap:8px;align-items:center}
+.card .st{font-weight:800;font-size:16px}
+.card .st.open{color:light-dark(#0f7a3d,#5fd393)}.card .st.closed{color:var(--mute)}
+.card p{margin:2px 0;font-size:14px;color:var(--mute)}
+.card .x{position:absolute;top:2px;right:2px;border:0;background:none;width:44px;height:44px;font-size:24px;cursor:pointer;color:var(--mute)}
+.lift{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;align-items:center}
+.lift:first-of-type{border-top:0}
+.lift .n{font-weight:800;font-size:17px}
+.lift .s{font-size:14px;color:var(--mute);grid-column:1/3}
+.pill{font-size:13px;font-weight:800;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.k-run{background:var(--red);color:#fff}.k-later,.k-done{background:#d6282826;color:light-dark(#9b1c1c,#ff9b9b)}.k-closed,.k-unknown{background:var(--line);color:var(--mute)}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:none;cursor:pointer;font-size:15px;font-weight:800}
+.seg button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+#q{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;margin-bottom:6px}
+.grp{font-size:13px;font-weight:800;color:var(--mute);margin:12px 2px 2px;text-transform:none}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:4px 6px;border-radius:10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.row:hover{background:var(--bg)}
+.row .num{display:none;font-size:14px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.row .nm{font-size:17px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.row.off .nm{color:var(--mute);font-weight:400}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.tag.o{background:light-dark(#d9f3e4,#173b28);color:light-dark(#0f7a3d,#6fe0a1)}
+.tag.g{background:light-dark(#dbe8fb,#16294a);color:light-dark(#1450a0,#9cc2ff)}
+.empty{color:var(--mute);font-size:15px;padding:10px 4px}
+footer{max-width:1500px;margin:0 auto;padding:0 max(2vw,12px) 28px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+@media(max-width:899px){footer{display:none}.runsnote{display:block}}
+.runsnote{display:none;font-size:13px;color:var(--mute);margin-top:14px}
+.runsnote a{color:inherit}
+/* map drawing */
+.clear{fill:none;stroke:var(--snow);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:6px;opacity:.42}
+.clear.on{stroke-width:var(--cw);opacity:1}
+.clear.glade{stroke-dasharray:2 6;stroke-width:5px}
+.clear.glade.on{stroke-dasharray:4 3;stroke-width:10px}
+.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.trail.closed{stroke:var(--closed);stroke-width:2px;stroke-dasharray:4 4;opacity:.95}
+.hideclosed .trail.closed{display:none}
+.trail.open{stroke-width:var(--lw)}.trail.open.gl{stroke-width:calc(var(--lw) * .55)}
+.groom{fill:none;stroke:#fff;stroke-width:2px;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+.hit{fill:none;stroke:transparent;stroke-width:22px;stroke-linecap:round;cursor:pointer;vector-effect:non-scaling-stroke}
+.sel .trail{stroke-width:calc(var(--lw) + 4px)}
+.sel .trail.closed{stroke:var(--amber);stroke-dasharray:none;opacity:1;display:inline}
+.cable{fill:none;stroke-width:4.5px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.cable.on{stroke:var(--red)}.cable.idle{stroke:#ff8a8a}.cable.off{stroke:#dfe5eb;stroke-width:3px;stroke-dasharray:7 6}
+.chairs{fill:none;stroke:#fff;stroke-width:7px;stroke-linecap:round;stroke-dasharray:.1 34;vector-effect:non-scaling-stroke;animation:ride 3.2s linear infinite}
+@keyframes ride{to{stroke-dashoffset:-34.1}}
+@media(prefers-reduced-motion:reduce){.chairs{animation:none}}
+.term{stroke:#fff;stroke-width:2px}
+.lbl{font-family:Overpass,sans-serif;font-weight:800;paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round;fill:#000;pointer-events:none}
+.lbl.lift{fill:#b00000}
+.lbl.off{fill:#33414e;font-weight:700}
+.lbl.area{fill:#0b1a2c;font-size:calc(var(--fs) * 1.15)}
+</style>
+</head>
+<body data-view="map">
+<header class="hd">
+  <div class="top">
+    <h1>Norquay today</h1>
+    <div class="stamp" id="stamp">Loading the latest report…</div>
+  </div>
+  <ul class="chips" id="chips"></ul>
+  <div class="warn" id="warn"></div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" id="tbMap" aria-selected="true">Map</button>
+  <button role="tab" id="tbRuns" aria-selected="false">Runs <small id="tbRunsN"></small></button>
+  <button role="tab" id="tbLifts" aria-selected="false">Lifts <small id="tbLiftsN"></small></button>
+</nav>
+<main class="app">
+  <section id="vMap" class="mapwrap" aria-label="Trail map">
+    <svg id="map" role="img" aria-label="Map of Norquay runs and lifts"></svg>
+    <div class="bar">
+      <button class="btn sm" id="bClosed" aria-pressed="false">Closed runs</button>
+      <button class="btn sm" id="bNames" aria-pressed="false">All names</button>
+      <button class="btn sm" id="bKey" aria-pressed="false" aria-controls="legend">Key</button>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="zin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zout" aria-label="Zoom out">−</button>
+      <button class="btn" id="rl" aria-label="Rotate left" title="Rotate left">↺</button>
+      <button class="btn" id="rr" aria-label="Rotate right" title="Rotate right">↻</button>
+      <button class="btn" id="north" aria-label="Switch between view from the base and north-up map"><svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><g id="needle"><path d="M0 -12 4.5 0 -4.5 0Z" fill="var(--red)"/><path d="M0 12 4.5 0 -4.5 0Z" fill="currentColor" opacity=".45"/></g></svg></button>
+      <button class="btn sm" id="tilt" aria-pressed="true" aria-label="Toggle tilted 3D view">3D</button>
+      <button class="btn sm" id="zreset" aria-label="Fit the whole mountain">Fit</button>
+    </div>
+    <div class="legend" id="legend" hidden>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="var(--green)"/></svg>Easy</span>
+      <span><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" fill="var(--blue)"/></svg>Intermediate</span>
+      <span><svg width="16" height="16"><path d="M8 0 16 8 8 16 0 8Z" fill="var(--black)" stroke="#fff"/></svg>Advanced</span>
+      <span><svg width="24" height="16"><path d="M6 1 12 8 6 15 0 8Z M18 1 24 8 18 15 12 8Z" fill="var(--black)" stroke="#fff"/></svg>Expert</span>
+      <span><i class="sw" style="background:var(--red)"></i>Lift running</span><span><i class="sw" style="background:#ff8a8a"></i>Lift open later / done</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#8d99a6 0 6px,transparent 6px 10px)"></i>Lift closed</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#fff 0 2px,var(--blue) 2px 6px)"></i>Groomed</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--closed) 0 4px,transparent 4px 8px)"></i>Closed run</span>
+      <span class="hint">Pinch to zoom, two fingers to twist. Compass: view from the base ↔ north up. Tap a run for details.</span>
+    </div>
+    <div class="card" id="card" hidden aria-live="polite"></div>
+  </section>
+  <section id="vLifts" class="box"><h2>Lifts <small id="liftcount"></small></h2><div id="lifts"><p class="empty">Waiting for the lift report…</p></div></section>
+  <section id="vRuns" class="box">
+    <h2>Runs <small id="runcount"></small></h2>
+    <div class="seg" role="tablist"><button role="tab" id="tOpen" aria-selected="true">Open now</button><button role="tab" id="tAll" aria-selected="false">All 79 runs</button></div>
+    <input id="q" type="search" placeholder="Find a run" aria-label="Find a run">
+    <div id="runs"></div>
+    <p class="runsnote">Status from banffnorquay.com, refreshed a few times a day — not official; check the boards and ski patrol. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; run list and ratings from Norquay's conditions page.</p>
+  </section>
+</main>
+<footer>
+  Run and lift status comes from banffnorquay.com's conditions page, refreshed a few times a day; it is not official — check the boards and ski patrol on the hill.
+  Map geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); run names, lifts and ratings from Norquay's conditions page. Lines are approximate; Slow Dance is placed by hand, and eight runs (Corvids, Waterfall, Boundary Line, Roger's Shot, Hideaway, Last Chance on North American, The Big Easy, Horse Trail) aren't mapped yet, so they appear in the list only.
+</footer>
+<script>
+{
+// Geometry from OpenStreetMap: [kind, name, difficulty, ref, flags(g=gladed, b=ungroomed, a=placed approximately), "lonU latU ..."]; lonU=(lon+115.2)*1e4, latU=(lat-50.94)*1e4
+const GEO=[["L:chair_lift","North American Chair","","","","299 113 181 95"],["L:chair_lift","Spirit Chair","","","","280 185 215 155"],["L:chair_lift","Cascade Chair","","","","308 148 249 125"],["R","Giver Grandi","advanced","","","152 171 181 186"],["R","","advanced","","","260 204 262 206"],["R","Stoney Trail","easy","","","213 228 220 224 230 214 243 195 243 193 242 190 239 188 239 186 240 185 243 185 253 186 257 186"],["R","Crosby's Run","intermediate","","","141 170 139 177 140 181 143 185 146 194 151 203 156 210 167 214"],["R","Spirit traverse","easy","","","215 155 220 150 227 143 230 138 235 133 237 127"],["R","Edge Hunter","easy","","","237 162 248 168 258 174 266 177 275 179 280 183"],["R","Cascade","easy","","","248 125 248 127 284 141 300 148 303 149"],["R","Asteroid's","advanced","","","235 133 244 137 250 141"],["R","Constellation","easy","","","250 133 250 141 257 146 259 148"],["R","The Lone Pine","advanced","","","187 93 188 94 188 95 197 99 207 102 210 103 224 107 260 117"],["R","Zoomer","easy","","","247 124 255 123 275 131 312 141 312 145"],["R","Memorial Bowl","advanced","","","187 93 207 94 211 95 231 95 244 94 258 94"],["R","North American","advanced","","","188 90 190 88 191 88 195 87 198 87 202 87 204 87 206 87 210 87 215 85 224 84 232 83 237 83 238 83"],["L:magic_carpet","Sundance Carpet","","","","311 144 300 140"],["R","","intermediate","","","152 167 148 168 146 170 145 170 141 170 136 171 128 172 126 173 125 174 122 176 118 179"],["R","Bruno's Gully","intermediate","","","126 173 129 175 131 178 145 198 148 201 152 204"],["R","Pristov's Tale","intermediate","","","118 179 124 182 128 184 133 188 134 189 138 195 139 197 141 199 143 201 145 202 150 203"],["R","","intermediate","","","152 167 152 167"],["R","Monod's Legacy","intermediate","","","152 167 152 169 153 173 153 178 154 186 154 189 156 191 157 198 157 200 159 203 161 205 163 207 164 211 165 213 172 219 175 221 180 228 182 229 184 230 187 231 191 232 197 231 203 230"],["R","Stoney Trail","easy","","","203 230 213 228"],["R","Silver Legacy","intermediate","","","154 183 158 184 162 183 163 184 167 186 173 189 175 190 178 192 179 194 180 196 180 200 180 202 182 204 184 205 187 207 189 209 192 215 196 218 209 224 215 227 222 228 229 228 237 228 244 228 251 227 255 226 261 225"],["R","Giver Grandi","advanced","","","181 186 188 191 189 192 189 194 189 196 194 205 194 208 193 211 191 214"],["R","Crazy Canuck","intermediate","","","193 210 198 212 212 218 226 220 243 222 250 222 261 222"],["R","Kapoof","advanced","","","189 196 197 198 210 200 229 202 240 203"],["R","Kapoof","advanced","","","240 203 253 202"],["R","Black Magic","advanced","","","189 191 203 193 210 193 220 194 227 195 235 196 250 200 256 202 260 204"],["R","Knight Flight","intermediate","","","192 215 193 219 196 223 203 229 209 232 216 235 223 237 226 237 228 237 239 235 240 235 244 234 249 233 256 233 263 231"],["R","Wiegele's","intermediate","","","154 189 159 191 163 192 167 193 171 200 171 202 170 203 164 207 163 207"],["R","Deerfoot Trail","easy","","","238 229 239 227 241 220 247 210 250 205 256 198 256 197 254 194 254 193 255 192 256 192"],["R","Deerfoot Trail","easy","","","232 237 238 229"],["R","Last Chance","intermediate","","","233 202 242 206 262 214 264 215"],["R","Mystic Trail","easy","","","267 187 268 189 268 191 264 194 264 197 261 210 260 214 262 215 263 215"],["R","Deerfoot Trail","easy","","","256 192 263 192 269 191 272 189 276 187"],["R","40 Mile Gully","advanced","","b","169 144 172 146 198 159 207 163 215 167 221 173 226 177 240 186"],["R","","advanced","","b","138 148 143 146 150 145 155 145 160 145 169 144"],["R","FM 2","advanced","","b","137 149 160 151 166 151 172 152 183 152"],["R","Sun Chutes","advanced","","b","156 169 162 166 165 166 167 165 171 163 187 161 192 159 196 158"],["R","Sheep Chutes","advanced","","b","186 181 194 178 201 177 210 175 221 174 222 174"],["R","S-Spine","advanced","","b","240 186 246 190 259 195 264 197"],["R","Steel Pipes","advanced","","","152 167 153 167 154 167 162 171 166 173 211 192 213 194"],["R","Spirit Sneak","advanced","","b","196 158 209 157 214 156"],["R","Abracadabra pitch","intermediate","","","215 155 214 157 215 158 218 160 226 165 235 169"],["R","Abracadabra lower","easy","","","236 165 235 169 241 173 244 175 246 177 247 179 249 181 252 183 257 184 263 185 267 187 276 187 280 186"],["R","Stoney Trail","easy","","","257 186 263 184 270 183 276 180"],["R","Robs Run","advanced","","","219 151 240 155"],["R","Lower Robs Run","easy","","","240 155 245 155 250 155 259 157 268 161 283 171 288 175"],["R","Scooter","easy","","","312 145 304 153 298 160 288 175 283 180 281 183 281 185"],["R","Rays Run","intermediate","","","214 157 223 158 232 160 238 160"],["R","Cascade Connector","easy","","","237 164 239 157 240 155 251 154 256 154 264 151 268 150 275 150 297 150 307 149"],["R","Phantom","easy","","","238 160 242 160 247 161 253 163 259 167 265 170 274 173 277 175 280 179 280 183 281 185"],["R","Elves' Alley","easy","","","240 155 243 152 245 150 246 149 253 148 259 148 262 150 267 153 274 157 278 161 278 168"],["R","Shooting star","easy","","","237 127 249 133 253 133 258 132 262 132"],["R","Valley of 10","easy","","","253 129 255 134 257 138 268 147 275 150"],["R","Milky Way","easy","","b","279 150 282 155 287 165 291 170"],["R","","easy","","","312 145 313 146 314 146 313 147 310 154 303 162 295 164"],["R","Express Way","easy","","","248 125 247 124 247 122 251 118 260 117 284 116 294 115 299 113"],["L:chair_lift","Mystic Chair","","","","265 214 152 167"],["R","Memorial Cliffs","advanced","","","258 94 283 98 295 100 300 102 301 104 300 112"],["R","Tunnel Traverse","intermediate","","","254 73 257 93 258 96 259 98 258 105 259 111 260 117 262 126"],["R","Boundary Bowl","advanced","","b","195 87 199 82 204 78 211 76 217 73 228 71 244 68 246 67 248 68 250 69 252 70 253 72 254 73"],["R","Robinson's Return","advanced","","","238 83 244 85 249 88 254 91 257 93"],["R","Widowmaker","advanced","","","232 83 238 79 241 76 254 73"],["R","Henderson's Turn","advanced","","","211 95 221 86 224 84"],["R","Rudy's Alley","advanced","","","207 102 211 98 214 95"],["R","T10 Pitch","advanced","","","218 106 222 102 224 100 235 95"],["R","Red Line","advanced","","","259 103 265 103 300 111"],["R","Big Line","advanced","","","224 100 270 108 284 110 294 112 300 112"],["R","LPE","advanced","","","232 97 259 103"],["R","Norquay Gully","advanced","","b","183 103 192 109 199 115 206 116 216 118 229 123 238 126 240 128"],["R","","advanced","","b","185 96 183 103"],["R","Sunny Side","advanced","","b","189 120 196 117 201 115"],["R","Sundance","novice","","","301 140 311 143"],["L:magic_carpet","Tube Park","","","","289 122 268 122"],["R","Crossroads","easy","","","243 174 249 174 257 173"],["R","Goat Chutes","advanced","","b","198 178 205 178 212 178 218 177 226 177"],["R","","intermediate","","","171 202 173 204 176 207 178 209 184 212 188 213 191 214"],["R","Easy Out","easy","","","187 231 188 233 190 233 195 234 198 234 203 235 210 238 217 240 222 241 225 244 227 245 232 246 237 247 241 247 242 247 249 244 252 243 253 243 258 244 260 244 261 243 262 242 264 236 264 235 262 230 261 224 261 221 261 219 263 216 264 215 265 215"],["R","","","","","184 95 187 88 187 88 188 88 188 89 187 93"],["R","","intermediate","","","192 215 184 214 171 213 165 212"],["R","","intermediate","","","148 168 150 171 151 172 156 174 156 174 157 175 156 175 151 176 145 176 141 177 140 177 138 178 138 178 145 181 151 182 154 183"],["L:magic_carpet","Rundle Carpet","","","","309 134 293 128"],["R","Easy Out","easy","","","220 236 221 239 222 241"],["R","Norquay 100 Glades","advanced","","b","162 171 165 170 169 170 177 172 186 174 207 183 213 185 217 186 220 186 224 186 228 185 234 182"],["R","Gun Run","advanced","","","199 100 199 102 205 116"],["R","Artillery Chutes","advanced","","","224 107 226 116 227 122"],["R","Enchanted Forest","easy","","b","262 132 269 139 273 141 283 147 287 150"],["R","Banshee Glades","intermediate","","b","146 170 146 175 147 181"],["R","Toni's Trees","intermediate","","b","147 181 150 189 152 198 152 200 150 202"],["R","Norquay 90 Glades","intermediate","","b","170 203 171 206 180 217 183 221 184 223 183 226 182 229"],["R","Turbulence","intermediate","","","239 235 242 236 252 237 257 238 263 237"],["R","The Chute","advanced","","","198 87 199 86 201 84 205 83 209 82 218 81 222 81 224 81 230 82 232 83"],["R","Slow Dance","easy","","a","293 130 301 133 310 137"]];
+// Official run list from Norquay's conditions page: [number, name, rating, lift, key]
+const OFF=[["","North American","adv","NA",""],["","Memorial Bowl","adv","NA",""],["","The Lone Pine","adv","NA",""],["","Boundary Bowl","adv","NA",""],["","Corvids","adv","NA",""],["","Waterfall","adv","NA",""],["","Boundary Line","adv","NA",""],["","Roger's Shot","adv","NA",""],["","The Chute","adv","NA",""],["","Henderson's Turn","adv","NA",""],["","Robinson's Return","adv","NA",""],["","Widowmaker","adv","NA",""],["","Big Line","adv","NA",""],["","T10 Pitch","adv","NA",""],["","Rudy's Alley","adv","NA",""],["","LPE","adv","NA",""],["","Tunnel Traverse","int","NA",""],["","Memorial Cliffs","adv","NA",""],["","Red Line","adv","NA",""],["","Norquay Gully","adv","NA",""],["","Gun Run","adv","NA",""],["","Artillery Chutes","adv","NA",""],["","Sunny Side","adv","NA",""],["","Hideaway","adv","NA",""],["","Last Chance","adv","NA","LASTCHANCE-NA"],["","Constellation","easy","SP",""],["","Elves' Alley","easy","SP",""],["","Shooting star","easy","SP",""],["","Asteroid's","adv","SP",""],["","Spirit traverse","easy","SP",""],["","Robs Run","adv","SP",""],["","Cascade Connector","easy","SP",""],["","Lower Robs Run","int","SP",""],["","Phantom","easy","SP",""],["","Rays Run","int","SP",""],["","Abracadabra pitch","int","SP",""],["","Abracadabra lower","easy","SP",""],["","Edge Hunter","easy","SP",""],["","Crossroads","easy","SP",""],["","Sundance","easy","SD",""],["","Express Way","easy","CA",""],["","Zoomer","easy","CA",""],["","Cascade","easy","CA",""],["","Enchanted Forest","easy","CA",""],["","Valley of 10","easy","CA",""],["","Milky Way","easy","CA",""],["","Scooter","easy","CA",""],["","Mystic Trail","easy","MY",""],["","40 Mile Gully","adv","MY",""],["","FM 2","adv","MY",""],["","Sun Chutes","adv","MY",""],["","Norquay 100 Glades","adv","MY",""],["","Spirit Sneak","adv","MY",""],["","Sheep Chutes","adv","MY",""],["","Goat Chutes","adv","MY",""],["","S-Spine","adv","MY",""],["","Steel Pipes","adv","MY",""],["","Giver Grandi","adv","MY",""],["","Banshee Glades","int","MY",""],["","Monod's Legacy","int","MY",""],["","Toni's Trees","int","MY",""],["","Crosby's Run","int","MY",""],["","Bruno's Gully","int","MY",""],["","Pristov's Tale","int","MY",""],["","Silver Legacy","int","MY",""],["","Wiegele's","int","MY",""],["","Norquay 90 Glades","int","MY",""],["","Black Magic","adv","MY",""],["","Kapoof","adv","MY",""],["","Crazy Canuck","int","MY",""],["","Last Chance","int","MY",""],["","Knight Flight","int","MY",""],["","Stoney Trail","easy","MY",""],["","Deerfoot Trail","int","MY",""],["","Easy Out","easy","MY",""],["","The Big Easy","int","MY",""],["","Turbulence","int","MY",""],["","Horse Trail","easy","MY",""],["","Slow Dance","easy","RU",""]];
+const GRP={NA:"North American Chair",SP:"Spirit Chair",CA:"Cascade Chair",MY:"Mystic Chair",SD:"Sundance Carpet",RU:"Rundle Carpet"};
+const LCODE={NORTHAMERICANCHAIR:"NA",SPIRITCHAIR:"SP",CASCADECHAIR:"CA",MYSTICCHAIR:"MY",SUNDANCECARPET:"SD",RUNDLECARPET:"RU"};
+
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const isPhone=()=>matchMedia('(max-width: 899px)').matches;
+const P=(lo,la)=>[la*11.12, lo*6.98]; // plan metres: x = north, y = east (summit/west at top)
+const TILT3D=0.46; let TILT=TILT3D, R=0;
+const DIFF={novice:'easy',easy:'easy',intermediate:'int',advanced:'adv',expert:'exp',freeride:'adv'};
+const DCOL={easy:'var(--green)',int:'var(--blue)',adv:'var(--black)',exp:'var(--black)'};
+const DNAME={easy:'Easy',int:'Intermediate',adv:'Advanced',exp:'Expert',mix:'Advanced, easing to intermediate'};
+const icon=d=>d==='easy'?'<svg width="18" height="18" aria-label="Easy"><circle cx="9" cy="9" r="7.5" fill="var(--green)"/></svg>'
+ :d==='int'?'<svg width="18" height="18" aria-label="Intermediate"><rect x="2" y="2" width="14" height="14" fill="var(--blue)"/></svg>'
+ :d==='adv'?'<svg width="18" height="18" aria-label="Advanced"><path d="M9 1 17 9 9 17 1 9Z" fill="var(--black)" stroke="#fff"/></svg>'
+ :d==='exp'?'<svg width="24" height="18" aria-label="Expert"><path d="M6 2 11 9 6 16 1 9Z M18 2 23 9 18 16 13 9Z" fill="var(--black)" stroke="#fff"/></svg>'
+ :d==='mix'?'<svg width="24" height="18" aria-label="Advanced to intermediate"><path d="M6 2 11 9 6 16 1 9Z" fill="var(--black)" stroke="#fff"/><rect x="13" y="4" width="10" height="10" fill="var(--blue)"/></svg>':'<svg width="18" height="18"></svg>';
+
+// ---------- build runs and lifts ----------
+const offBy=new Map(OFF.map((o,i)=>[o[4]||norm(o[1]),{ref:o[0],name:o[1],d:o[2],area:o[3]||'',sk:i}]));
+const runs=new Map(), lifts=[], connectors=[];
+for(const g of GEO){
+  const nums=g[5].split(' ').map(Number), pts=[];
+  for(let k=0;k<nums.length;k+=2) pts.push(P(nums[k],nums[k+1]));
+  if(g[0].startsWith('L:')){lifts.push({name:g[1],type:g[0].slice(2),pts});continue}
+  if(!g[1]){connectors.push({d:DIFF[g[2]]||'int',pts});continue}
+  const key=norm(g[1]), o=offBy.get(key);
+  let r=runs.get(key);
+  if(!r){r={key,name:o?o.name:g[1],ref:o?o.ref:g[3],d:o?o.d:(DIFF[g[2]]||'int'),area:o?o.area:'',sk:o?o.sk:999,segs:[],approx:false,official:!!o};runs.set(key,r)}
+  const sd=r.d==='mix'?(DIFF[g[2]]||'int'):r.d;
+  r.segs.push({pts,d:sd,glade:g[4].includes('g')}); if(g[4].includes('a')) r.approx=true;
+}
+for(const [k,o] of offBy) if(!runs.has(k)) runs.set(k,{key:k,name:o.name,ref:o.ref,d:o.d,area:o.area,sk:o.sk,segs:[],approx:false,official:true});
+const mapped=[...runs.values()].filter(r=>r.segs.length);
+const all=mapped.flatMap(r=>r.segs.flatMap(s=>s.pts)).concat(lifts.flatMap(l=>l.pts));
+const CP=[(Math.min(...all.map(p=>p[0]))+Math.max(...all.map(p=>p[0])))/2,(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2];
+const refKey=r=>r.sk??999;
+const dstr=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+
+// ---------- status ----------
+let S=null, view='open', showAll=false, showClosed=false, selected=null, statusMsg='Loading the latest report…';
+const fmtMT=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function mt(d){const p=fmtMT.formatToParts(d),g=t=>p.find(x=>x.type===t)?.value;return{date:`${g('year')}-${g('month')}-${g('day')}`,min:(+g('hour'))*60+(+g('minute'))}}
+const clock=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})\s*([AP])/i);if(!m)return null;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2])};
+const today=()=>mt(new Date());
+function reportIsToday(){if(!S||!S.updatedAt)return false;const u=new Date(S.updatedAt);return !isNaN(u)&&mt(u).date===today().date}
+function liftState(name){
+  const l=S&&Array.isArray(S.lifts)?S.lifts.find(x=>norm(x.name)===norm(name)):null;
+  if(!l) return {k:'unknown',txt:S?'Not in report':'No report yet',l:null};
+  if(String(l.state).toLowerCase()!=='open') return {k:'closed',txt:l.schedule||'Closed',l};
+  if(!reportIsToday()) return {k:'unknown',txt:'Open in last report',l};
+  const n=today().min,o=clock(l.open),c=clock(l.close);
+  if(o!=null&&n<o) return {k:'later',txt:'Opens '+l.open,l};
+  if(c!=null&&n>=c) return {k:'done',txt:'Closed for the day',l};
+  return {k:'run',txt:c!=null?'Running until '+l.close:'Running',l};
+}
+const pillTxt={run:'Running',later:'Open today',done:'Done today',closed:'Closed',unknown:'—'};
+let openSet=new Set(), groomSet=new Set(), extraOpen=[];
+function indexStatus(){
+  openSet=new Set();groomSet=new Set();extraOpen=[];
+  const find=o=>{if(!o||!o.name)return null;const c=LCODE[norm(o.lift)]||'';return runs.get(norm(o.name)+'-'+c)||(c&&runs.get(norm(o.name))&&runs.get(norm(o.name)).area===c?runs.get(norm(o.name)):null)||runs.get(norm(o.name))};
+  for(const o of (S&&Array.isArray(S.openRuns)?S.openRuns:[])){const r=find(o); if(r) openSet.add(r.key); else if(o&&o.name) extraOpen.push(o)}
+  for(const o of (S&&Array.isArray(S.groomedRuns)?S.groomedRuns:[])){const r=find(o);if(r)groomSet.add(r.key)}
+}
+
+// ---------- map ----------
+const svg=$('map');
+let vb={x:0,y:0,w:1,h:1}, world=null, skyG=null, gLbl=null;
+const LBLS=[], TERMS=[], C=CP;
+const fwd=p=>{const a=R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p[0]-C[0],dy=p[1]-C[1];return[C[0]+dx*c-dy*s,C[1]+(dx*s+dy*c)*TILT]};
+const inv=q=>{const a=-R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=q[0]-C[0],dy=(q[1]-C[1])/TILT;return[C[0]+dx*c-dy*s,C[1]+dx*s+dy*c]};
+const nrmA=a=>{a=((a%360)+540)%360-180;if(a>90)a-=180;if(a<=-90)a+=180;return a};
+const box=()=>{const r=svg.getBoundingClientRect();return{w:Math.max(r.width,200),h:Math.max(r.height,200)}};
+const ASP=()=>{const b=box();return b.h/b.w};
+function contentBox(){const q=all.map(fwd);return{x:Math.min(...q.map(p=>p[0])),X:Math.max(...q.map(p=>p[0])),y:Math.min(...q.map(p=>p[1])),Y:Math.max(...q.map(p=>p[1]))}}
+const SPAN=(()=>{const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);return Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))})();
+function setVB(){vb.h=vb.w*ASP();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const s=vb.w/box().w;
+  svg.style.setProperty('--fs',(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fsp'))*s).toFixed(2)+'px');placeLabels()}
+function clampVB(){vb.w=Math.min(SPAN*2.2,Math.max(SPAN/14,vb.w));vb.h=vb.w*ASP();const b=contentBox();
+  vb.x=Math.min(b.X-vb.w*0.25,Math.max(b.x-vb.w*0.75,vb.x));vb.y=Math.min(b.Y-vb.h*0.25,Math.max(b.y-vb.h*0.75-200,vb.y));setVB()}
+function fitAll(){const b=contentBox(),sky=TILT<1&&Math.abs(R)<10,ph=isPhone(),B=box();
+  // screen padding keeps the summit and base clear of the floating buttons
+  const pl=ph?14:30,pr=ph?66:76,pt=(ph?66:70)+(sky?40:0),pb=ph?26:40;
+  const k=Math.max((b.X-b.x)/(B.w-pl-pr),(b.Y-b.y)/(B.h-pt-pb));
+  vb={w:B.w*k,h:B.h*k,x:(b.x+b.X)/2-(pl+(B.w-pl-pr)/2)*k,y:(b.y+b.Y)/2-(pt+(B.h-pt-pb)/2)*k};clampVB()}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function longest(pts){let best=-1,bi=0;for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(L>best){best=L;bi=i}}return{a:pts[bi],b:pts[bi+1]||pts[bi],len:best}}
+function placeLabels(){if(!gLbl)return;const k=vb.w/box().w;
+  for(const T of TERMS){const q=fwd(T.p);T.el.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${k.toFixed(3)})`)}
+  for(const L of LBLS){const A=fwd(L.a),B=fwd(L.b);const ang=L.a===L.b?0:nrmA(Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI);
+    L.el.setAttribute('transform',`translate(${((A[0]+B[0])/2+(L.dx||0)*k).toFixed(1)} ${((A[1]+B[1])/2+(L.dy||0)*k).toFixed(1)}) rotate(${ang.toFixed(1)})`)}
+  declutter()}
+let dcPending=false;
+function declutter(){if(dcPending)return;dcPending=true;requestAnimationFrame(()=>{dcPending=false;
+  const vis=LBLS.filter(L=>L.el.style.display!=='none').sort((a,b)=>b.pri()-a.pri());const placed=[];const host=svg.getBoundingClientRect();
+  for(const L of vis){L.el.style.visibility='';const r=L.el.getBoundingClientRect();
+    if(r.right<host.left||r.left>host.right||r.bottom<host.top||r.top>host.bottom){continue}
+    const hit=placed.some(p=>r.left<p.right+3&&r.right>p.left-3&&r.top<p.bottom+2&&r.bottom>p.top-2);
+    if(hit&&L.pri()<9) L.el.style.visibility='hidden'; else placed.push(r)}})}
+function drawStatic(){
+  svg.innerHTML='';LBLS.length=0;TERMS.length=0;
+  const xs=all.map(p=>p[0]);const sx=CP[0]+(P(0,92)[0]-CP[0]);
+  const defs=el('defs',{},svg);
+  defs.innerHTML=`<pattern id="trees" width="30" height="24" patternUnits="userSpaceOnUse"><rect width="30" height="24" fill="var(--forest)"/><path d="M7 4 11 12H3Z M7 9 12 18H2Z M22 10 26 18H18Z M22 15 27 24H17Z" fill="var(--tree)"/></pattern>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>`;
+  const E=20000;
+  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'url(#trees)'},svg);
+  // backdrop for the view from the base: sky, ridge and alpine wash (screen space, fades when turned or flat)
+  skyG=el('g',{},svg);
+  const top=CP[1]+(Math.min(...all.map(p=>p[1]))-CP[1])*TILT3D, sy=top-90;
+  defs.insertAdjacentHTML('beforeend',`<linearGradient id="alp" gradientUnits="userSpaceOnUse" x1="0" y1="${sy-90}" x2="0" y2="${sy+600}"><stop offset="0" stop-color="var(--rock)"/><stop offset=".5" stop-color="var(--rock)" stop-opacity=".6"/><stop offset="1" stop-color="var(--rock)" stop-opacity="0"/></linearGradient>`);
+  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:E-(CP[1]-sy)+200,fill:'url(#sky)'},skyG);
+  const X0=CP[0]-E,X1=CP[0]+E;
+  const ridge=`M${X0} ${sy+170} L${sx-900} ${sy+120} L${sx-380} ${sy+60} L${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20} L${sx+420} ${sy+40} L${sx+700} ${sy+20} L${X1} ${sy+110} L${X1} ${CP[1]+E} L${X0} ${CP[1]+E}Z`;
+  el('path',{d:ridge,fill:'url(#trees)'},skyG);el('path',{d:ridge,fill:'url(#alp)'},skyG);
+  el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--snow)','stroke-width':6,'stroke-linejoin':'round'},skyG);
+  world=el('g',{},svg);
+  const gClear=el('g',{},world), gTrail=el('g',{},world), gLift=el('g',{},world); gLbl=el('g',{},svg);
+  for(const c of connectors){el('path',{d:dstr(c.pts),class:'clear'},gClear);el('path',{d:dstr(c.pts),class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
+  for(const r of mapped){
+    r.clears=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'clear'+(s.glade?' glade':'')},gClear));
+    const g=el('g',{},gTrail); r.g=g;
+    r.lines=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'trail closed'},g));
+    r.groomEls=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'groom',style:'display:none'},g));
+    for(const s of r.segs) el('path',{d:dstr(s.pts),class:'hit'},g).addEventListener('click',()=>{if(!moved)select('r',r.key)});
+    let lp=null;for(const s of r.segs){const p=longest(s.pts);if(!lp||p.len>lp.len)lp=p}
+    r.lbl=el('text',{class:'lbl','text-anchor':'middle',dy:'-0.6em',style:'font-size:var(--fs)'},gLbl);
+    r.lbl.textContent=(r.ref?r.ref+' ':'')+r.name;
+    LBLS.push({el:r.lbl,a:lp.a,b:lp.b,pri:()=>selected===r.key?10:openSet.has(r.key)?(r.area==='MG'?4:6):2});
+  }
+  for(const l of lifts){
+    const g=el('g',{},gLift); l.g=g; const d=dstr(l.pts);
+    l.cable=el('path',{d,class:'cable off'},g);
+    l.chairs=el('path',{d,class:'chairs',style:'display:none'},g);
+    el('path',{d,class:'hit'},g).addEventListener('click',()=>{if(!moved)select('l',l.name)});
+    for(const p of [l.pts[0],l.pts[l.pts.length-1]]) TERMS.push({el:el('rect',{x:-7,y:-7,width:14,height:14,rx:2,class:'term',fill:l.type==='chair_lift'?'var(--red)':'#6b7785'},gLbl),p});
+    const lp=longest(l.pts);
+    l.lbl=el('text',{class:'lbl lift','text-anchor':'middle',dy:'1.45em',style:l.type==='chair_lift'?'font-size:var(--fs)':'font-size:calc(var(--fs) * .8)'},gLbl);
+    l.lbl.textContent=l.name.replace(' Magic Carpet',' carpet');
+    LBLS.push({el:l.lbl,a:lp.a,b:lp.b,pri:()=>l.type==='chair_lift'?8:3});
+  }
+  const base=P(318,126);
+  const tB=el('text',{class:'lbl area','text-anchor':'middle'},gLbl);tB.textContent='Base area';LBLS.push({el:tB,a:base,b:base,dy:30,pri:()=>7});
+}
+function applyR(){if(world)world.setAttribute('transform',`translate(${C[0].toFixed(1)} ${C[1].toFixed(1)}) scale(1 ${TILT}) rotate(${R.toFixed(2)}) translate(${(-C[0]).toFixed(1)} ${(-C[1]).toFixed(1)})`);
+  if(skyG)skyG.style.opacity=(TILT<1?Math.max(0,1-Math.abs(R)/35):0).toFixed(2);
+  const tb=$('tilt');tb.setAttribute('aria-pressed',String(TILT<1));tb.textContent=TILT<1?'3D':'Flat';
+  $('needle').setAttribute('transform',`rotate(${(R+90).toFixed(1)})`);
+  $('north').title=Math.abs(R)<1&&TILT<1?'View from the base — tap for north up':'Tap for the view from the base';
+  placeLabels();try{localStorage.setItem('nq-view',JSON.stringify({R,TILT}))}catch(_){}}
+function keepCentre(fn){const q0=[vb.x+vb.w/2,vb.y+vb.h/2],pw=inv(q0);fn();const q1=fwd(pw);vb.x+=q1[0]-q0[0];vb.y+=q1[1]-q0[1];applyR();clampVB()}
+const setRot=nr=>keepCentre(()=>{R=((nr%360)+540)%360-180});
+const setTilt=t=>keepCentre(()=>{TILT=t});
+function paint(){
+  svg.classList.toggle('hideclosed',!showClosed);
+  for(const r of mapped){
+    const open=openSet.has(r.key), gr=groomSet.has(r.key);
+    r.lines.forEach((p,i)=>{p.setAttribute('class','trail '+(open?'open':'closed')+(r.segs[i].glade?' gl':''));if(open)p.setAttribute('stroke',DCOL[r.segs[i].d]);else p.removeAttribute('stroke')});
+    r.clears.forEach((p,i)=>p.setAttribute('class','clear'+(r.segs[i].glade?' glade':'')+(open?' on':'')));
+    r.groomEls.forEach(p=>p.style.display=gr&&open?'':'none');
+    r.lbl.style.display=(open||showAll||selected===r.key)?'':'none';
+    r.lbl.classList.toggle('off',!open);
+    r.g.classList.toggle('sel',selected===r.key);
+  }
+  for(const l of lifts){
+    const st=l.type==='platter'?{k:'closed'}:liftState(l.name);
+    l.cable.setAttribute('class','cable '+(st.k==='run'?'on':st.k==='later'||st.k==='done'?'idle':'off'));
+    l.chairs.style.display=st.k==='run'?'':'none';
+    l.lbl.style.display=l.type==='platter'&&!showAll?'none':'';
+  }
+  declutter();
+}
+
+// ---------- gestures ----------
+const ptrs=new Map(); let moved=false, startVB=null, startPt=null, startDist=0, startR=0, startAng=0, startPA=0;
+const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect(),s=vb.w/r.width;return[vb.x+(cx-r.left)*s,vb.y+(cy-r.top)*s]};
+const ctrAng=(x,y)=>{const r=svg.getBoundingClientRect();return Math.atan2(y-(r.top+r.height/2),x-(r.left+r.width/2))*180/Math.PI};
+function zoomAt(f,cx,cy){const p=cx==null?[vb.x+vb.w/2,vb.y+vb.h/2]:toSvg(cx,cy);const nw=Math.min(SPAN*2.2,Math.max(SPAN/14,vb.w*f)),k=nw/vb.w;vb.x=p[0]-(p[0]-vb.x)*k;vb.y=p[1]-(p[1]-vb.y)*k;vb.w=nw;clampVB()}
+svg.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey||e.altKey)setRot(R+(e.deltaY||e.deltaX)*0.15);else zoomAt(Math.exp(e.deltaY*0.0015),e.clientX,e.clientY)},{passive:false});
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;startVB={...vb};startR=R;
+  const a=[...ptrs.values()];startPt=a[0];startPA=ctrAng(e.clientX,e.clientY);
+  if(a.length===2){startDist=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);startAng=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])*180/Math.PI}svg.classList.add('drag')});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);const a=[...ptrs.values()],s=startVB.w/svg.getBoundingClientRect().width;
+  if(a.length===1){const dx=a[0][0]-startPt[0],dy=a[0][1]-startPt[1];if(!moved&&Math.hypot(dx,dy)>6){moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}
+    if(moved){if(e.shiftKey)setRot(startR+ctrAng(e.clientX,e.clientY)-startPA);else{vb.x=startVB.x-dx*s;vb.y=startVB.y-dy*s;clampVB()}}}
+  else if(a.length===2&&startDist){moved=true;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const an=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])*180/Math.PI;
+    vb={...startVB};R=startR;let dA=((an-startAng)%360+540)%360-180;if(Math.abs(dA)<6)dA=0;setRot(startR+dA);zoomAt(startDist/d,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2)}});
+const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('drag');startVB={...vb};startR=R;const a=[...ptrs.values()];startPt=a[0];startDist=0;if(a[0])startPA=ctrAng(a[0][0],a[0][1])};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+$('zin').onclick=()=>zoomAt(1/1.6);$('zout').onclick=()=>zoomAt(1.6);
+$('rl').onclick=()=>setRot(R-15);$('rr').onclick=()=>setRot(R+15);
+$('tilt').onclick=()=>setTilt(TILT<1?1:TILT3D);
+$('north').onclick=()=>{if(TILT<1&&Math.abs(R)<1){R=-90;TILT=1}else if(Math.abs(R+90)<1&&TILT===1){R=0;TILT=TILT3D}else{R=-90;TILT=1}applyR();fitAll()};
+$('zreset').onclick=()=>{fitAll()};
+const tog=(id,fn)=>{$(id).onclick=e=>{const v=fn();e.currentTarget.setAttribute('aria-pressed',String(v));paint()}};
+tog('bClosed',()=>showClosed=!showClosed);tog('bNames',()=>showAll=!showAll);
+$('bKey').onclick=e=>{const L=$('legend');L.hidden=!L.hidden;e.currentTarget.setAttribute('aria-pressed',String(!L.hidden))};
+function focusPts(pts){if(!pts.length)return;pts=pts.map(fwd);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;const a=ASP();
+  const w=Math.max(SPAN/4,(Math.max(...xs)-Math.min(...xs))*1.7,(Math.max(...ys)-Math.min(...ys))*1.7/a);vb={x:cx-w/2,y:cy-w*a/2+(isPhone()?w*a*0.12:0),w,h:w*a};clampVB()}
+
+// ---------- views (phone) ----------
+function setView(v){document.body.dataset.view=v;for(const [id,k] of [['tbMap','map'],['tbRuns','runs'],['tbLifts','lifts']])$(id).setAttribute('aria-selected',String(k===v));
+  if(v==='map')requestAnimationFrame(()=>{setVB()})}
+$('tbMap').onclick=()=>setView('map');$('tbRuns').onclick=()=>setView('runs');$('tbLifts').onclick=()=>setView('lifts');
+
+// ---------- selection card ----------
+function select(kind,id,focus){
+  const card=$('card');
+
+  if(kind==='r'){
+    const r=runs.get(id), ex=!r?extraOpen.find(x=>'x:'+norm(x.name)===id):null;
+    if(!r&&!ex)return;
+    selected=r&&r.segs.length?id:null;
+    const isOpen=r?openSet.has(id):true, gr=r&&groomSet.has(id);
+    const name=r?r.name:ex.name, ref=r?r.ref:(ex.ref||'');
+    card.innerHTML=`<button class="x" aria-label="Close">×</button><h3>${r?icon(r.d):''}<span></span></h3><p class="st"></p><p class="a"></p><p class="b"></p>`;
+    card.querySelector('h3 span').textContent=name;
+    const st=card.querySelector('.st');st.textContent=isOpen?(gr?'Open · groomed':'Open'):'Closed today';st.classList.add(isOpen?'open':'closed');
+    card.querySelector('.a').textContent=r?[DNAME[r.d],GRP[r.area]||'',r.segs.some(s=>s.glade)?'gladed':''].filter(Boolean).join(' · '):'';
+    card.querySelector('.b').textContent=r&&!r.segs.length?'Not drawn on this map yet — status only.':r&&r.approx?'Line position is approximate.':!r?'Listed open by Norquay; not on this map.':'';
+    if(r&&focus){setView('map');focusPts(r.segs.flatMap(s=>s.pts))}
+  }else{
+    const l=lifts.find(x=>x.name===id); if(!l)return; selected=null;
+    const st=l.type==='platter'?{k:'closed',txt:'Ski patrol only',l:null}:liftState(l.name);
+    card.innerHTML=`<button class="x" aria-label="Close">×</button><h3><span></span></h3><p class="st"></p><p class="b"></p>`;
+    card.querySelector('h3 span').textContent=l.name;
+    const s=card.querySelector('.st');s.textContent=st.txt;s.classList.add(st.k==='run'?'open':'closed');
+    card.querySelector('.b').textContent=st.l?[st.l.schedule,st.l.open&&st.l.close?st.l.open+' – '+st.l.close:''].filter(Boolean).join(' · '):'';
+    if(focus){setView('map');focusPts(l.pts)}
+  }
+  card.hidden=false;card.querySelector('.x').onclick=()=>{card.hidden=true;selected=null;paint()};
+  paint();
+}
+
+// ---------- panels ----------
+const LIFTORDER=['North American Chair','Spirit Chair','Cascade Chair','Mystic Chair','Sundance Carpet','Rundle Carpet','Tube Park'];const SKILIFTS=LIFTORDER.slice(0,6);
+function renderPanel(){
+  const c=(S&&S.counts)||{}, upd=S&&S.updatedAt?new Date(S.updatedAt):null, ok=upd&&!isNaN(upd);
+  $('stamp').innerHTML=S?`Updated <b>${esc(ok?upd.toLocaleString('en-CA',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—')}</b>`:esc(statusMsg);
+  const sn=(S&&S.snow)||{}, tp=(S&&S.temps)||{}, running=SKILIFTS.filter(n=>liftState(n).k==='run').length, nOpen=openCount();
+  const chips=S?[[`${running}/6`,'lifts running'],[`${nOpen}`,'runs open'],[`${c.runsGroomed??groomSet.size}`,'groomed'],[`${sn.h24??'–'} cm`,'new 24 h'],[`${sn.baseUpper??'–'} cm`,'upper base'],[`${tp.high??'–'}°/${tp.low??'–'}°`,'high / low']]:[];
+  $('chips').innerHTML=chips.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
+  $('warn').textContent=S&&ok&&!reportIsToday()?`Showing the last report (${upd.toLocaleDateString('en-CA',{timeZone:'America/Edmonton',weekday:'long',month:'long',day:'numeric'})}). Today's comes in early morning.`:'';
+  $('tbRunsN').textContent=S?nOpen+' open':'';$('tbLiftsN').textContent=S?running+' on':'';
+  $('lifts').innerHTML=LIFTORDER.map(n=>{const st=liftState(n);const parts=[st.txt];if(st.l){if(st.l.schedule&&st.l.schedule!==st.txt)parts.push(st.l.schedule);if(st.l.open&&st.l.close)parts.push(st.l.open+'–'+st.l.close)}
+    return `<div class="lift" role="button" tabindex="0" data-n="${esc(n)}"><span class="n">${esc(n)}</span><span class="pill k-${st.k}">${pillTxt[st.k]}</span><span class="s">${esc(parts.join(' · '))}</span></div>`}).join('');
+  $('liftcount').textContent=S?`${running} running now`:'';
+  renderRuns();
+}
+const openCount=()=>openSet.size+extraOpen.length;
+function rowHtml(x){return `<div class="row${x.open?'':' off'}" role="button" tabindex="0" data-k="${esc(x.key)}">${icon(x.d)}<span class="num">${esc(x.ref)}</span><span class="nm">${esc(x.name)}</span><span class="tags">${x.open&&view==='all'?'<span class="tag o">open</span>':''}${x.gr?'<span class="tag g">groomed</span>':''}${x.mapped?'':'<span class="tag">not mapped</span>'}</span></div>`}
+function renderRuns(){
+  const q=norm($('q').value);
+  let list=[...runs.values()].filter(r=>r.official||openSet.has(r.key)).map(r=>({key:r.key,name:r.name,d:r.d,ref:r.ref||'',area:r.area,open:openSet.has(r.key),gr:groomSet.has(r.key),mapped:r.segs.length>0,sk:refKey(r)}));
+  list=list.concat(extraOpen.map(o=>({key:'x:'+norm(o.name),name:o.name,d:'',ref:o.ref||'',area:'',open:true,gr:false,mapped:false,sk:9999})));
+  if(view==='open') list=list.filter(x=>x.open);
+  if(q) list=list.filter(x=>norm(x.name).includes(q)||norm(x.ref)===q);
+  list.sort((a,b)=>a.sk-b.sk||a.name.localeCompare(b.name));
+  $('runcount').textContent=S?`${openCount()} open`:'';
+  let html='';
+  for(const code of ['NA','SP','CA','MY','SD','RU','']){const g=list.filter(x=>(x.area||'')===code);if(!g.length)continue;
+    html+=`<div class="grp">${esc(code?GRP[code]:'Other')}</div>`+g.map(rowHtml).join('')}
+  $('runs').innerHTML=html||`<p class="empty">${S?(view==='open'?'No runs listed open in this report.':'No runs match.'):esc(statusMsg)}</p>`;
+}
+const act=(sel,fn)=>e=>{const t=e.target.closest(sel);if(!t)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();fn(t)};
+$('runs').addEventListener('click',act('.row',t=>select('r',t.dataset.k,true)));$('runs').addEventListener('keydown',act('.row',t=>select('r',t.dataset.k,true)));
+$('lifts').addEventListener('click',act('.lift',t=>select('l',t.dataset.n,true)));$('lifts').addEventListener('keydown',act('.lift',t=>select('l',t.dataset.n,true)));
+$('q').addEventListener('input',renderRuns);
+const segSel=v=>{view=v;$('tOpen').setAttribute('aria-selected',String(v==='open'));$('tAll').setAttribute('aria-selected',String(v==='all'));renderRuns()};
+$('tOpen').onclick=()=>segSel('open');$('tAll').onclick=()=>segSel('all');
+
+// ---------- start ----------
+function refresh(){indexStatus();renderPanel();paint()}
+drawStatic();
+// On a portrait phone start flat, turned so the mountain's long side runs up the screen
+const phoneDefault=()=>{TILT=1;R=0;const b=contentBox();if((b.X-b.x)>(b.Y-b.y)*1.05)R=-90};
+try{const sv=JSON.parse(localStorage.getItem('nq-view')||'null');if(sv&&isFinite(sv.R)&&(sv.TILT===1||sv.TILT===TILT3D)){R=sv.R;TILT=sv.TILT}else if(isPhone()&&ASP()>1.15)phoneDefault()}catch(_){if(isPhone()&&ASP()>1.15)phoneDefault()}
+if(!isPhone()){$('legend').hidden=false;$('bKey').setAttribute('aria-pressed','true')}
+applyR();fitAll();refresh();
+let lastW=0;new ResizeObserver(()=>{const w=svg.getBoundingClientRect().width;if(w<10)return;if(lastW&&Math.abs(w-lastW)>2){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w*=w/lastW;vb.h=vb.w*ASP();vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;lastW=w;clampVB()}else{lastW=w;setVB()}}).observe(svg);
+setInterval(()=>{renderPanel();paint()},60000);
+// status.json beside the page: lets people who aren't signed in to Claude see the report too
+let fromFile=false;
+async function loadFile(){try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+  if(d&&typeof d==='object'&&d.updatedAt&&(!S||new Date(d.updatedAt)>new Date(S.updatedAt))){S=d;fromFile=true;refresh()}}catch(_){}}
+loadFile();setInterval(loadFile,5*60000);
+(async()=>{
+  const timer=setTimeout(()=>{if(!S){statusMsg='The live report can’t be reached yet — showing the map only.';renderPanel()}},10000);
+  const cl=window.claude; const db=cl&&cl.use?await cl.use('db').catch(()=>null):null;
+  if(!db){clearTimeout(timer);if(!S){statusMsg='Live status isn’t available right now — showing the map only.';renderPanel()}return}
+  db.doc('status/current').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    if(snap.exists){const d=snap.data();if(d&&typeof d==='object'&&(!S||!S.updatedAt||!d.updatedAt||new Date(d.updatedAt)>=new Date(S.updatedAt))){S=d;fromFile=false}}
+    else if(!snap.metadata.fromCache){statusMsg='No report has been loaded yet.'}
+    refresh();
+  },err=>{clearTimeout(timer);if(!S){statusMsg='The live report couldn’t be loaded ('+(err&&err.code||'error')+').';renderPanel()}});
+})();
+}
+</script>
+</body>
+</html>

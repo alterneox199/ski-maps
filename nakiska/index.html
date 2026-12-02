@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14263d">
+<title>Nakiska Live Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a base-lodge status board you check on the chairlift — glanceable, high contrast, thumb-sized.
+   IDEA: the trail map at the bottom of the lift with today's open terrain lit up.
+   PICTURE: the mountain itself, full screen on a phone; open runs bold in their colours on white corridors, closed runs dimmed, running lifts with moving chairs.
+   COLOUR and TYPE: night-slate band, snow white, spruce forest, lift red; Overpass (highway-sign lettering), big and bold.
+   LAYOUT: phone = header, Map/Runs/Lifts tabs, one full-height view; desktop = map left, lifts + runs right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5f8,#0b131e);--ink:light-dark(#08131d,#f3f7fb);--mute:light-dark(#3b4d5e,#b4c2d0);
+--panel:light-dark(#ffffff,#121d2b);--line:light-dark(#c9d3dc,#2a3d54);
+--band:#14263d;--bandink:#eef3f8;
+--sky1:light-dark(#9fb8cf,#0b1626);--sky2:light-dark(#dbe6ef,#1c2c40);
+--rock:light-dark(#e9eef2,#3a4a5c);--forest:light-dark(#2d5639,#13261b);--tree:light-dark(#22472e,#0c1b12);
+--snow:light-dark(#ffffff,#e3eaf1);--closed:light-dark(#b9c4ce,#8d9cab);
+--green:#0b8a3e;--blue:#0a55c4;--black:#000000;--red:#e01b1b;--amber:#e09a12;
+--lw:5.5px;--cw:12px;--fsp:14;--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.hd{background:var(--band);color:var(--bandink);padding:14px max(3vw,14px) 12px}
+.top{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;justify-content:space-between;max-width:1500px;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800}
+.stamp{font-size:14px;color:#d3dee9}.stamp b{color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;max-width:1500px;margin:10px auto 0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips li{flex:none;background:#ffffff1c;border:1px solid #ffffff33;border-radius:10px;padding:5px 11px;font-size:13px;color:#dfe8f1;line-height:1.2}
+.chips b{display:block;font-size:20px;color:#fff;font-weight:800;white-space:nowrap}
+.warn{max-width:1500px;margin:10px auto 0;background:#e09a1229;border:1px solid #e09a1270;color:#ffe1a6;border-radius:10px;padding:7px 11px;font-size:14px}
+.warn:empty{display:none}
+.tabs{display:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"map lifts" "map runs";grid-template-rows:auto 1fr;gap:16px;max-width:1500px;margin:0 auto;padding:16px max(2vw,12px)}
+#vMap{grid-area:map}#vLifts{grid-area:lifts}#vRuns{grid-area:runs}
+.mapwrap{position:relative;background:var(--forest);border-radius:14px;overflow:hidden;border:1px solid var(--line);height:calc(100vh - 170px);min-height:520px;max-height:960px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{margin:0 0 8px;font-size:19px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.box h2 small{font-weight:600;font-size:13px;color:var(--mute)}
+#vRuns{display:flex;flex-direction:column;min-height:0}
+#runs{overflow:auto;margin:0 -8px;padding:0 8px;max-height:calc(100vh - 560px);min-height:260px}
+/* phone */
+@media(max-width:899px){
+  :root{--lw:6.5px;--cw:14px;--fsp:16}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  .hd{padding:10px 14px 10px;flex:none}
+  h1{font-size:26px}
+  .stamp{font-size:13px}
+  .chips{margin-top:8px}.chips li{padding:4px 10px}.chips b{font-size:18px}
+  .tabs{display:flex;flex:none;gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:800;font-size:16px;cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+  .tabs small{font-weight:600;opacity:.8;font-size:13px}
+  .app{flex:1;display:block;padding:0;margin:0;max-width:none;min-height:0;position:relative}
+  .app>section{position:absolute;inset:0;display:none!important}
+  body[data-view=map] #vMap,body[data-view=runs] #vRuns,body[data-view=lifts] #vLifts{display:flex!important}
+  .mapwrap{height:auto;min-height:0;max-height:none;border-radius:0;border:0}
+  .box{border-radius:0;border:0;overflow:auto;padding:14px 14px calc(18px + var(--safe-b));flex-direction:column}
+  #runs{max-height:none;overflow:visible;flex:1}
+}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block;user-select:none;-webkit-user-select:none}
+#map.drag{cursor:grabbing}
+.ctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:44px;height:44px;font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0 10px;box-shadow:0 2px 8px #0002}
+.btn.sm{font-size:14px}
+.btn[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.bar{position:absolute;top:10px;left:10px;right:64px;display:flex;flex-wrap:wrap;gap:6px}
+button:focus-visible,input:focus-visible,.row:focus-visible,.lift:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.legend{position:absolute;left:10px;bottom:10px;width:max-content;max-width:min(400px,calc(100% - 84px))!important;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:auto auto;gap:5px 16px;box-shadow:0 6px 18px #0003;max-width:calc(100% - 84px)}
+.legend[hidden]{display:none}
+@media(max-width:899px){.legend{bottom:auto;top:62px}}
+.legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend .hint{grid-column:1/-1;white-space:normal;color:var(--mute);font-size:13px;margin-top:2px}
+.sw{width:24px;height:5px;border-radius:3px;display:inline-block;flex:none}
+.card{position:absolute;left:10px;right:64px;bottom:calc(10px + var(--safe-b));max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px #0004}
+.card[hidden]{display:none}
+.card h3{margin:0 44px 2px 0;font-size:20px;line-height:1.2;display:flex;gap:8px;align-items:center}
+.card .st{font-weight:800;font-size:16px}
+.card .st.open{color:light-dark(#0f7a3d,#5fd393)}.card .st.closed{color:var(--mute)}
+.card p{margin:2px 0;font-size:14px;color:var(--mute)}
+.card .x{position:absolute;top:2px;right:2px;border:0;background:none;width:44px;height:44px;font-size:24px;cursor:pointer;color:var(--mute)}
+.lift{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;align-items:center}
+.lift:first-of-type{border-top:0}
+.lift .n{font-weight:800;font-size:17px}
+.lift .s{font-size:14px;color:var(--mute);grid-column:1/3}
+.pill{font-size:13px;font-weight:800;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.k-run{background:var(--red);color:#fff}.k-later,.k-done{background:#d6282826;color:light-dark(#9b1c1c,#ff9b9b)}.k-closed,.k-unknown{background:var(--line);color:var(--mute)}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:none;cursor:pointer;font-size:15px;font-weight:800}
+.seg button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+#q{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;margin-bottom:6px}
+.grp{font-size:13px;font-weight:800;color:var(--mute);margin:12px 2px 2px;text-transform:none}
+.row{display:grid;grid-template-columns:24px 40px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:4px 6px;border-radius:10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.row:hover{background:var(--bg)}
+.row .num{font-size:14px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.row .nm{font-size:17px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.row.off .nm{color:var(--mute);font-weight:400}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.tag.o{background:light-dark(#d9f3e4,#173b28);color:light-dark(#0f7a3d,#6fe0a1)}
+.tag.g{background:light-dark(#dbe8fb,#16294a);color:light-dark(#1450a0,#9cc2ff)}
+.empty{color:var(--mute);font-size:15px;padding:10px 4px}
+footer{max-width:1500px;margin:0 auto;padding:0 max(2vw,12px) 28px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+@media(max-width:899px){footer{display:none}.runsnote{display:block}}
+.runsnote{display:none;font-size:13px;color:var(--mute);margin-top:14px}
+.runsnote a{color:inherit}
+/* map drawing */
+.clear{fill:none;stroke:var(--snow);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:6px;opacity:.42}
+.clear.on{stroke-width:var(--cw);opacity:1}
+.clear.glade{stroke-dasharray:2 6;stroke-width:5px}
+.clear.glade.on{stroke-dasharray:4 3;stroke-width:10px}
+.trail{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.trail.closed{stroke:var(--closed);stroke-width:2px;stroke-dasharray:4 4;opacity:.95}
+.hideclosed .trail.closed{display:none}
+.trail.open{stroke-width:var(--lw)}.trail.open.gl{stroke-width:calc(var(--lw) * .55)}
+.groom{fill:none;stroke:#fff;stroke-width:2px;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+.hit{fill:none;stroke:transparent;stroke-width:22px;stroke-linecap:round;cursor:pointer;vector-effect:non-scaling-stroke}
+.sel .trail{stroke-width:calc(var(--lw) + 4px)}
+.sel .trail.closed{stroke:var(--amber);stroke-dasharray:none;opacity:1;display:inline}
+.cable{fill:none;stroke-width:4.5px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.cable.on{stroke:var(--red)}.cable.idle{stroke:#ff8a8a}.cable.off{stroke:#dfe5eb;stroke-width:3px;stroke-dasharray:7 6}
+.chairs{fill:none;stroke:#fff;stroke-width:7px;stroke-linecap:round;stroke-dasharray:.1 34;vector-effect:non-scaling-stroke;animation:ride 3.2s linear infinite}
+@keyframes ride{to{stroke-dashoffset:-34.1}}
+@media(prefers-reduced-motion:reduce){.chairs{animation:none}}
+.term{stroke:#fff;stroke-width:2px}
+.lbl{font-family:Overpass,sans-serif;font-weight:800;paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round;fill:#000;pointer-events:none}
+.lbl.lift{fill:#b00000}
+.lbl.off{fill:#33414e;font-weight:700}
+.lbl.area{fill:#0b1a2c;font-size:calc(var(--fs) * 1.15)}
+</style>
+</head>
+<body data-view="map">
+<header class="hd">
+  <div class="top">
+    <h1>Nakiska today</h1>
+    <div class="stamp" id="stamp">Loading the latest report…</div>
+  </div>
+  <ul class="chips" id="chips"></ul>
+  <div class="warn" id="warn"></div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" id="tbMap" aria-selected="true">Map</button>
+  <button role="tab" id="tbRuns" aria-selected="false">Runs <small id="tbRunsN"></small></button>
+  <button role="tab" id="tbLifts" aria-selected="false">Lifts <small id="tbLiftsN"></small></button>
+</nav>
+<main class="app">
+  <section id="vMap" class="mapwrap" aria-label="Trail map">
+    <svg id="map" role="img" aria-label="Map of Nakiska runs and lifts"></svg>
+    <div class="bar">
+      <button class="btn sm" id="bClosed" aria-pressed="false">Closed runs</button>
+      <button class="btn sm" id="bNames" aria-pressed="false">All names</button>
+      <button class="btn sm" id="bKey" aria-pressed="false" aria-controls="legend">Key</button>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="zin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zout" aria-label="Zoom out">−</button>
+      <button class="btn" id="rl" aria-label="Rotate left" title="Rotate left">↺</button>
+      <button class="btn" id="rr" aria-label="Rotate right" title="Rotate right">↻</button>
+      <button class="btn" id="north" aria-label="Switch between view from the base and north-up map"><svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><g id="needle"><path d="M0 -12 4.5 0 -4.5 0Z" fill="var(--red)"/><path d="M0 12 4.5 0 -4.5 0Z" fill="currentColor" opacity=".45"/></g></svg></button>
+      <button class="btn sm" id="tilt" aria-pressed="true" aria-label="Toggle tilted 3D view">3D</button>
+      <button class="btn sm" id="zreset" aria-label="Fit the whole mountain">Fit</button>
+    </div>
+    <div class="legend" id="legend" hidden>
+      <span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="var(--green)"/></svg>Easy</span>
+      <span><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" fill="var(--blue)"/></svg>Intermediate</span>
+      <span><svg width="16" height="16"><path d="M8 0 16 8 8 16 0 8Z" fill="var(--black)" stroke="#fff"/></svg>Advanced</span>
+      <span><svg width="24" height="16"><path d="M6 1 12 8 6 15 0 8Z M18 1 24 8 18 15 12 8Z" fill="var(--black)" stroke="#fff"/></svg>Expert</span>
+      <span><i class="sw" style="background:var(--red)"></i>Lift running</span><span><i class="sw" style="background:#ff8a8a"></i>Lift open later / done</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#8d99a6 0 6px,transparent 6px 10px)"></i>Lift closed</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#fff 0 2px,var(--blue) 2px 6px)"></i>Groomed</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--closed) 0 4px,transparent 4px 8px)"></i>Closed run</span>
+      <span class="hint">Pinch to zoom, two fingers to twist. Compass: view from the base ↔ north up. Tap a run for details.</span>
+    </div>
+    <div class="card" id="card" hidden aria-live="polite"></div>
+  </section>
+  <section id="vLifts" class="box"><h2>Lifts <small id="liftcount"></small></h2><div id="lifts"><p class="empty">Waiting for the lift report…</p></div></section>
+  <section id="vRuns" class="box">
+    <h2>Runs <small id="runcount"></small></h2>
+    <div class="seg" role="tablist"><button role="tab" id="tOpen" aria-selected="true">Open now</button><button role="tab" id="tAll" aria-selected="false">All 71 runs</button></div>
+    <input id="q" type="search" placeholder="Find a run by name or number" aria-label="Find a run">
+    <div id="runs"></div>
+    <p class="runsnote">Status from skinakiska.com, refreshed a few times a day — not official; check the boards and ski patrol. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; run list and numbers from Nakiska's 2026 trail map.</p>
+  </section>
+</main>
+<footer>
+  Run and lift status comes from skinakiska.com's open runs, grooming and lift reports, refreshed a few times a day; it is not official — check the boards and ski patrol on the hill.
+  Map geometry © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL); run numbers, names and ratings from Nakiska's 2026 trail map. Lines are approximate; Upper Elbow, Lower Elbow and Sweetgrass are placed by hand, and the two magic carpets are a best guess.
+</footer>
+<script>
+{
+// Geometry from OpenStreetMap: [kind, name, difficulty, ref, flags(g=gladed, b=ungroomed, a=placed approximately), "lonU latU ..."]; lonU=(lon+115.2)*1e4, latU=(lat-50.94)*1e4
+const GEO=[["L:chair_lift","Silver Chair","","","","469 26 234 58"],["L:chair_lift","Gold Chair","","","","292 114 112 67"],["L:chair_lift","Olympic Chair","","","","481 40 209 128"],["L:chair_lift","Bronze Chair","","","","525 53 488 60 455 67"],["L:magic_carpet","Monster Magic Carpet","","","","470 24 456 25"],["L:magic_carpet","Ninja Magic Carpet","","","","471 17 459 19"],["R","Eye Opener Connector","intermediate","","","335 103 339 100 346 96 356 88 360 84 366 80 382 76"],["R","Turbo Traverse","expert","","","112 65 118 62 123 58 129 58 136 57 142 55 150 52"],["R","Sweetgrass","easy","24","a","484 38 490 43 496 49 500 52"],["R","Amphitheater","easy","45","","240 109 250 110 265 113 285 115 289 116 294 116"],["R","Chinook","easy","","","455 66 467 63 471 62 478 60 481 58 482 54 483 50"],["R","Grand Trunk","intermediate","","","230 58 227 60 225 62 224 65 224 68 227 72 233 76 237 80 245 84 254 89 264 96 268 98 272 100 273 103 277 105"],["R","Lower Eagle Tail","advanced","","","184 67 191 72 197 75 206 80 210 82 215 85 220 88 229 91 237 95 244 99 254 103 275 108 282 109"],["R","Lower Homesteader","easy","","","277 105 279 107 282 109 291 109 301 108 335 103 349 103 358 103 371 105 387 108 397 108"],["R","Lower Mapmaker","intermediate","44","","215 132 219 134 226 135 244 135 260 134 268 132 280 128 290 121 294 116"],["R","Old Sun","intermediate","","","210 82 215 81 230 81 237 80"],["R","Powderface","easy","","","452 68 453 69 454 70 460 70 466 71 469 71 468 68 466 59 466 52"],["R","Rue Rado","intermediate","33","","224 66 230 68 237 69 243 69 247 69 260 70 264 68"],["R","Rustler","intermediate","","","237 95 248 94 259 96 264 96"],["R","Sundance","easy","","","455 66 457 62 463 53 468 50 472 50 481 50 492 50 500 52 504 54 510 54 522 52 525 52 526 52"],["R","Upper Homesteader","intermediate","19","","264 68 274 75 278 81 280 85 281 90 280 96 280 101 279 103 277 105"],["R","","intermediate","","","363 73 368 69"],["R","","easy","","","455 24 458 23 460 22 464 22 470 22 472 23"],["R","Ralley Alley","intermediate","41","","236 56 243 55 260 55 263 57 276 64"],["R","Goodstoney By-Pass","intermediate","2b","","318 48 326 42 334 39 339 38 349 38 357 39 373 42"],["R","Upper Elbow","intermediate","22","a","327 60 340 55 365 44 373 42 381 42 396 42 405 43 410 46"],["R","Lower Elbow","intermediate","38","a","410 46 424 42 440 38 455 35 469 32"],["R","Arrow","expert","","","146 75 162 78 178 83 189 86 204 89"],["R","Big Bear","intermediate","29","","215 132 215 129 219 127 227 125 241 124 254 122 264 120 271 117 276 114"],["R","Bobtail","expert","","","184 67 188 68 193 68 207 68 224 66"],["R","Bull's Head","advanced","14","","163 90 174 93 200 97 211 97 218 101 224 104 240 109"],["R","Crowfoot","advanced","","","197 75 197 78 198 82 202 87 208 93 211 97"],["R","Eagle Tail","expert","","","141 50 150 52 155 53 162 55 166 58 171 60 177 62 184 67"],["R","Gold Rush","intermediate","12","","244 99 246 104 250 110"],["R","Legacy","advanced","1","","248 55 255 52 264 42 270 40 283 39 304 37 328 32"],["R","Little Hunter","advanced","","","116 67 125 68 141 73 146 75 154 81 161 87 163 90"],["R","Lower Eye Opener","intermediate","","","382 76 399 74 418 73 444 71"],["R","Lower Legacy","advanced","36","","328 32 336 31 357 25 365 23 369 21 374 21 378 21 380 22 384 29 390 34"],["R","Lower Mighty Peace","intermediate","","","327 60 346 59 349 58 357 57 366 55 377 53 390 49 400 47 410 46 425 46 439 45 449 44 465 40"],["R","Lower North Axe","intermediate","3","","357 39 366 38 384 36 392 34 405 31 416 31 433 32 443 32 463 30 469 29 471 28"],["R","Maverick","advanced","","","339 59 347 64 355 68 363 69 372 69 383 67 393 66 400 64 410 58 418 54 428 52 435 50 442 45"],["R","Middle Mapmaker","intermediate","35","","144 120 153 123 174 130 188 133 200 134 214 132"],["R","North Axe","advanced","2","","263 57 272 54 290 53 311 49 357 42 365 44"],["R","Red Crow","advanced","15","","114 69 123 76 130 78 143 82 150 87 161 93 166 100 174 104 190 108 201 109 215 107 224 104"],["R","Upper Eye Opener","intermediate","","","274 75 287 76 305 76 321 75 335 71 343 72 354 73 363 73 371 74 382 76"],["R","Upper Mapmaker","intermediate","17","","109 68 108 71 110 75 121 94 124 100 127 106 136 114 144 120"],["R","Upper Mighty Peace","intermediate","21","","276 64 287 65 309 64 327 60"],["R","Walking Buffalo","intermediate","18","","144 120 149 127 154 132 161 136 168 139 176 141 181 143 184 145"],["R","Whiskey Gap","intermediate","11","","220 88 221 92 223 96 227 101 233 106 240 109"],["R","Whoop-Up","advanced","","","123 76 125 82 134 91 140 98 151 106 161 110 169 112 182 116 195 118 208 117 223 112"],["R","Homesteader Easy Way","easy","","","397 108 405 93 408 92 415 96 416 98 416 100 422 102 428 101"],["R","Olympic Easy Way","easy","42","","235 124 240 122 239 117 236 113 236 112 236 110 237 110 238 110 240 109"],["R","Easy Street","easy","65","","233 61 249 62 256 64 264 68 255 72 251 76 248 81 248 86"],["R","Homesteader Pitch","intermediate","","","397 108 412 109 418 108 424 105 429 102"],["R","Lower Homesteader","easy","","","429 102 431 96 433 82 436 80 441 76 446 68 451 60 464 43 469 37 474 31 473 28"],["R","Rabbit Track","freeride","","","275 87 274 90 275 93 274 96 276 97"],["R","Lower Mapmaker","intermediate","","","209 131 214 132"],["L:platter","Ski patrol platter","","","","106 69 83 52"],["R","Boundary","advanced","","gb","95 86 93 87 90 91 87 93 81 95 80 96 80 97 81 98 81 100 81 102 80 104 78 105 76 107 74 110 74 111 74 112 76 114 85 118 88 121 92 123 104 125 107 126 112 128 114 129"],["R","Hallo","advanced","","gb","81 99 83 101 85 103 86 105 86 106 86 107 84 109 82 110 79 113 78 115"],["R","Gold Road","intermediate","","","118 132 124 134 136 137 146 141 149 142 164 149 168 151 170 151 180 148 192 141 196 139 204 137 215 132"],["R","Highway 40","intermediate","","gb","111 89 113 92 115 97 116 100 118 103 119 107 123 112 130 119 134 121 142 128 143 129 144 131 144 132 149 135 161 142 164 143 166 143 173 148 177 149"],["R","Ribbon Creek","intermediate","","gb","170 146 170 149 171 151"],["R","Cutthroat","intermediate","","gb","165 143 165 145 165 147 166 150"],["R","Magpie","intermediate","","gb","159 141 158 143 154 145"],["R","Goat","intermediate","","gb","132 127 133 131 133 132 134 134 136 137"],["R","Marmot","intermediate","","gb","128 128 128 130 132 134 134 136"],["R","Rye Whiskey","intermediate","","gb","125 129 127 132 129 135"],["R","Grizzly Paw","intermediate","","gb","108 90 112 95 113 97 113 99 114 102 115 105 120 114 122 116 133 122 132 127"],["R","Highway 40","advanced","","gb","106 78 110 86 111 89"],["R","Osprey Alley","advanced","","gb","102 79 101 87 102 88 105 90 105 92"],["R","Osprey Alley","intermediate","","gb","105 92 106 95 107 96 110 99 110 101 111 103 111 105 112 108 115 113 118 118 124 124 125 129"],["R","Cougar","advanced","","gb","100 79 98 83 97 87 96 92 97 96"],["R","Cougar","intermediate","","gb","97 96 99 100 105 105 107 107 109 107 110 108 110 110 110 112 111 113 115 119 118 123 123 131 124 134"],["R","North Boundary","advanced","","gb","100 79 96 82 95 84 95 86 94 98"],["R","North Boundary","intermediate","","gb","94 98 93 99 94 101 96 102 100 104 102 106 105 111 106 111 107 112 109 115 113 124 117 130"],["R","Switchback","intermediate","","gb","94 100 98 103 101 104 103 106 106 109 108 111 112 117 118 129"],["R","Boundary","intermediate","","gb","114 129 116 130"],["R","Upper Gully","intermediate","","gb","90 91 89 96 89 100"],["R","Gully","intermediate","","gb","89 100 90 102 92 104 102 115 106 121 114 129"],["R","M-9","advanced","","gb","87 93 86 96 85 100"],["R","Rye Whisky","advanced","","gb","85 100 86 102 90 110 93 113 97 116 98 117 97 121 96 123"],["R","Sparrowhawk","advanced","","gb","80 115 81 115 84 116 88 118 91 119 92 121 92 123"],["R","Gold Road","intermediate","","","108 67 103 76 101 78 101 79 102 79 106 78 115 77 126 76 131 74 131 76 129 79 126 81 117 85 112 88 96 97 92 99 104 100 112 101 117 101 127 100 132 100 141 98 148 97 151 97 159 94 160 94 159 96 156 101 147 110 146 111 143 122 142 125 141 126 140 126 131 127 121 130 118 130 117 131 118 132"],["R","Passmore Pass","intermediate","21a","","304 64 306 62 306 61 308 55 311 49"],["R","Legacy Connector","intermediate","2a","","308 50 309 47 311 42 311 35"],["R","Chiniki Cut-off","intermediate","1a","","327 32 331 34 335 36 339 38"],["R","Eagle Tail Connector","advanced","","","160 94 165 87 170 81 174 78 174 77 175 75 176 74 177 74 179 73 181 73 188 73 194 73"],["R","Morley Flats","easy","46","","294 116 298 114 300 112 301 108"]];
+// Official run index from Nakiska's 2026 trail map: [number, name, rating]; mix = black top, blue bottom
+const OFF=[["1","Legacy","adv"],["1a","Chiniki Cut-Off","int"],["2","North Axe","adv"],["2a","Legacy Connector","int"],["2b","Goodstoney By-Pass","int"],["3","Lower North Axe","int"],["4","Lower Homesteader","easy"],["5","Grand Trunk","int"],["6","Eagle Tail","adv"],["6a","Eagle Tail Connector","adv"],["6b","Lower Eagle Tail","adv"],["7","Bobtail","adv"],["8","Old Sun","int"],["9","Rustler","int"],["10","Crowfoot","adv"],["11","Whiskey Gap","int"],["12","Gold Rush","int"],["13","Little Hunter","adv"],["14","Bull's Head","adv"],["15","Red Crow","adv"],["16","Whoop-Up","adv"],["17","Upper Mapmaker","int"],["18","Walking Buffalo","int"],["19","Upper Homesteader","int"],["19a","Eye Opener Connector","int"],["20","Lower Eye Opener","int"],["21","Upper Mighty Peace","int"],["21a","Passmore Pass","int"],["22","Upper Elbow","int"],["23","Maverick","adv"],["24","Sweetgrass","easy"],["25","Sundance","easy"],["26","Chinook","easy"],["28","Powderface","easy"],["29","Big Bear","int"],["30","Homesteader Easy Way","easy"],["30b","Homesteader Pitch","int"],["31","Gold Road","int"],["32","Arrow","exp"],["33","Rue Rado","int"],["34","Upper Eye Opener","int"],["35","Middle Mapmaker","int"],["36","Lower Legacy","adv"],["37","Lower Mighty Peace","int"],["38","Lower Elbow","int"],["39","Turbo Traverse","exp"],["41","Ralley Alley","int"],["42","Olympic Easy Way","easy"],["44","Lower Mapmaker","int"],["45","Amphitheater","easy"],["46","Morley Flats","easy"],["65","Easy Street","easy"],
+["40","Highway 40","mix","MG"],["47","Osprey Alley","mix","MG"],["48","Cougar","mix","MG"],["49","North Boundary","mix","MG"],["50","Grizzly Paw","int","MG"],["51","Switchback","int","MG"],["52","Rye Whiskey","int","MG"],["53","Marmot","int","MG"],["54","Goat","int","MG"],["55","Magpie","int","MG"],["56","Cutthroat","int","MG"],["57","Ribbon Creek","int","MG"],["58","Upper Gully","int","MG"],["59","Gully","int","MG"],["60","M-9","adv","MG"],["61","Rye Whisky","adv","MG"],["62","Hallo","adv","MG"],["63","Sparrowhawk","adv","MG"],["64","Boundary","adv","MG"]];
+
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const isPhone=()=>matchMedia('(max-width: 899px)').matches;
+const P=(lo,la)=>[la*11.12, lo*7.0]; // plan metres: x = north, y = east (summit/west at top)
+const TILT3D=0.46; let TILT=TILT3D, R=0;
+const DIFF={novice:'easy',easy:'easy',intermediate:'int',advanced:'adv',expert:'exp',freeride:'adv'};
+const DCOL={easy:'var(--green)',int:'var(--blue)',adv:'var(--black)',exp:'var(--black)'};
+const DNAME={easy:'Easy',int:'Intermediate',adv:'Advanced',exp:'Expert',mix:'Advanced, easing to intermediate'};
+const icon=d=>d==='easy'?'<svg width="18" height="18" aria-label="Easy"><circle cx="9" cy="9" r="7.5" fill="var(--green)"/></svg>'
+ :d==='int'?'<svg width="18" height="18" aria-label="Intermediate"><rect x="2" y="2" width="14" height="14" fill="var(--blue)"/></svg>'
+ :d==='adv'?'<svg width="18" height="18" aria-label="Advanced"><path d="M9 1 17 9 9 17 1 9Z" fill="var(--black)" stroke="#fff"/></svg>'
+ :d==='exp'?'<svg width="24" height="18" aria-label="Expert"><path d="M6 2 11 9 6 16 1 9Z M18 2 23 9 18 16 13 9Z" fill="var(--black)" stroke="#fff"/></svg>'
+ :d==='mix'?'<svg width="24" height="18" aria-label="Advanced to intermediate"><path d="M6 2 11 9 6 16 1 9Z" fill="var(--black)" stroke="#fff"/><rect x="13" y="4" width="10" height="10" fill="var(--blue)"/></svg>':'<svg width="18" height="18"></svg>';
+
+// ---------- build runs and lifts ----------
+const offBy=new Map(OFF.map(o=>[norm(o[1]),{ref:o[0],name:o[1],d:o[2],area:o[3]||''}]));
+const runs=new Map(), lifts=[], connectors=[];
+for(const g of GEO){
+  const nums=g[5].split(' ').map(Number), pts=[];
+  for(let k=0;k<nums.length;k+=2) pts.push(P(nums[k],nums[k+1]));
+  if(g[0].startsWith('L:')){lifts.push({name:g[1],type:g[0].slice(2),pts});continue}
+  if(!g[1]){connectors.push({d:DIFF[g[2]]||'int',pts});continue}
+  const key=norm(g[1]), o=offBy.get(key);
+  let r=runs.get(key);
+  if(!r){r={key,name:o?o.name:g[1],ref:o?o.ref:g[3],d:o?o.d:(DIFF[g[2]]||'int'),area:o?o.area:'',segs:[],approx:false,official:!!o};runs.set(key,r)}
+  const sd=r.d==='mix'?(DIFF[g[2]]||'int'):r.d;
+  r.segs.push({pts,d:sd,glade:g[4].includes('g')}); if(g[4].includes('a')) r.approx=true;
+}
+for(const [k,o] of offBy) if(!runs.has(k)) runs.set(k,{key:k,name:o.name,ref:o.ref,d:o.d,area:o.area,segs:[],approx:false,official:true});
+const mapped=[...runs.values()].filter(r=>r.segs.length);
+const all=mapped.flatMap(r=>r.segs.flatMap(s=>s.pts)).concat(lifts.flatMap(l=>l.pts));
+const CP=[(Math.min(...all.map(p=>p[0]))+Math.max(...all.map(p=>p[0])))/2,(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2];
+const refKey=r=>{const m=String(r.ref).match(/^(\d+)([a-z]?)$/i);return m?(+m[1])*10+(m[2]?m[2].charCodeAt(0)-96:0):9999};
+const dstr=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+
+// ---------- status ----------
+let S=null, view='open', showAll=false, showClosed=false, selected=null, statusMsg='Loading the latest report…';
+const fmtMT=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function mt(d){const p=fmtMT.formatToParts(d),g=t=>p.find(x=>x.type===t)?.value;return{date:`${g('year')}-${g('month')}-${g('day')}`,min:(+g('hour'))*60+(+g('minute'))}}
+const clock=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})\s*([AP])/i);if(!m)return null;let h=+m[1]%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2])};
+const today=()=>mt(new Date());
+function reportIsToday(){if(!S||!S.updatedAt)return false;const u=new Date(S.updatedAt);return !isNaN(u)&&mt(u).date===today().date}
+function liftState(name){
+  const l=S&&Array.isArray(S.lifts)?S.lifts.find(x=>norm(x.name)===norm(name)):null;
+  if(!l) return {k:'unknown',txt:S?'Not in report':'No report yet',l:null};
+  if(String(l.state).toLowerCase()!=='open') return {k:'closed',txt:l.schedule||'Closed',l};
+  if(!reportIsToday()) return {k:'unknown',txt:'Open in last report',l};
+  const n=today().min,o=clock(l.open),c=clock(l.close);
+  if(o!=null&&n<o) return {k:'later',txt:'Opens '+l.open,l};
+  if(c!=null&&n>=c) return {k:'done',txt:'Closed for the day',l};
+  return {k:'run',txt:c!=null?'Running until '+l.close:'Running',l};
+}
+const pillTxt={run:'Running',later:'Open today',done:'Done today',closed:'Closed',unknown:'—'};
+let openSet=new Set(), groomSet=new Set(), extraOpen=[], gladesOpen=false;
+function indexStatus(){
+  openSet=new Set();groomSet=new Set();extraOpen=[];gladesOpen=false;
+  const byRef=new Map([...runs.values()].filter(r=>r.ref).map(r=>[String(r.ref).toLowerCase(),r]));
+  const find=o=>runs.get(norm(o&&o.name))||(o&&o.ref?byRef.get(String(o.ref).toLowerCase()):null);
+  for(const o of (S&&Array.isArray(S.openRuns)?S.openRuns:[])){
+    if(norm(o&&o.name)==='MONSTERGLADES'){gladesOpen=true;for(const r of runs.values()) if(r.area==='MG') openSet.add(r.key);continue}
+    const r=find(o); if(r) openSet.add(r.key); else if(o&&o.name) extraOpen.push(o);
+  }
+  for(const o of (S&&Array.isArray(S.groomedRuns)?S.groomedRuns:[])){const r=find(o);if(r)groomSet.add(r.key)}
+}
+
+// ---------- map ----------
+const svg=$('map');
+let vb={x:0,y:0,w:1,h:1}, world=null, skyG=null, gLbl=null;
+const LBLS=[], TERMS=[], C=CP;
+const fwd=p=>{const a=R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p[0]-C[0],dy=p[1]-C[1];return[C[0]+dx*c-dy*s,C[1]+(dx*s+dy*c)*TILT]};
+const inv=q=>{const a=-R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=q[0]-C[0],dy=(q[1]-C[1])/TILT;return[C[0]+dx*c-dy*s,C[1]+dx*s+dy*c]};
+const nrmA=a=>{a=((a%360)+540)%360-180;if(a>90)a-=180;if(a<=-90)a+=180;return a};
+const box=()=>{const r=svg.getBoundingClientRect();return{w:Math.max(r.width,200),h:Math.max(r.height,200)}};
+const ASP=()=>{const b=box();return b.h/b.w};
+function contentBox(){const q=all.map(fwd);return{x:Math.min(...q.map(p=>p[0])),X:Math.max(...q.map(p=>p[0])),y:Math.min(...q.map(p=>p[1])),Y:Math.max(...q.map(p=>p[1]))}}
+const SPAN=(()=>{const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);return Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))})();
+function setVB(){vb.h=vb.w*ASP();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const s=vb.w/box().w;
+  svg.style.setProperty('--fs',(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fsp'))*s).toFixed(2)+'px');placeLabels()}
+function clampVB(){vb.w=Math.min(SPAN*2.2,Math.max(SPAN/14,vb.w));vb.h=vb.w*ASP();const b=contentBox();
+  vb.x=Math.min(b.X-vb.w*0.25,Math.max(b.x-vb.w*0.75,vb.x));vb.y=Math.min(b.Y-vb.h*0.25,Math.max(b.y-vb.h*0.75-200,vb.y));setVB()}
+function fitAll(){const b=contentBox(),sky=TILT<1&&Math.abs(R)<10,ph=isPhone(),B=box();
+  // screen padding keeps the summit and base clear of the floating buttons
+  const pl=ph?14:30,pr=ph?66:76,pt=(ph?66:70)+(sky?40:0),pb=ph?26:40;
+  const k=Math.max((b.X-b.x)/(B.w-pl-pr),(b.Y-b.y)/(B.h-pt-pb));
+  vb={w:B.w*k,h:B.h*k,x:(b.x+b.X)/2-(pl+(B.w-pl-pr)/2)*k,y:(b.y+b.Y)/2-(pt+(B.h-pt-pb)/2)*k};clampVB()}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function longest(pts){let best=-1,bi=0;for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(L>best){best=L;bi=i}}return{a:pts[bi],b:pts[bi+1]||pts[bi],len:best}}
+function placeLabels(){if(!gLbl)return;const k=vb.w/box().w;
+  for(const T of TERMS){const q=fwd(T.p);T.el.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${k.toFixed(3)})`)}
+  for(const L of LBLS){const A=fwd(L.a),B=fwd(L.b);const ang=L.a===L.b?0:nrmA(Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI);
+    L.el.setAttribute('transform',`translate(${((A[0]+B[0])/2+(L.dx||0)*k).toFixed(1)} ${((A[1]+B[1])/2+(L.dy||0)*k).toFixed(1)}) rotate(${ang.toFixed(1)})`)}
+  declutter()}
+let dcPending=false;
+function declutter(){if(dcPending)return;dcPending=true;requestAnimationFrame(()=>{dcPending=false;
+  const vis=LBLS.filter(L=>L.el.style.display!=='none').sort((a,b)=>b.pri()-a.pri());const placed=[];const host=svg.getBoundingClientRect();
+  for(const L of vis){L.el.style.visibility='';const r=L.el.getBoundingClientRect();
+    if(r.right<host.left||r.left>host.right||r.bottom<host.top||r.top>host.bottom){continue}
+    const hit=placed.some(p=>r.left<p.right+3&&r.right>p.left-3&&r.top<p.bottom+2&&r.bottom>p.top-2);
+    if(hit&&L.pri()<9) L.el.style.visibility='hidden'; else placed.push(r)}})}
+function drawStatic(){
+  svg.innerHTML='';LBLS.length=0;TERMS.length=0;
+  const xs=all.map(p=>p[0]);const sx=CP[0]+(P(0,70)[0]-CP[0]);
+  const defs=el('defs',{},svg);
+  defs.innerHTML=`<pattern id="trees" width="30" height="24" patternUnits="userSpaceOnUse"><rect width="30" height="24" fill="var(--forest)"/><path d="M7 4 11 12H3Z M7 9 12 18H2Z M22 10 26 18H18Z M22 15 27 24H17Z" fill="var(--tree)"/></pattern>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>`;
+  const E=20000;
+  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'url(#trees)'},svg);
+  // backdrop for the view from the base: sky, ridge and alpine wash (screen space, fades when turned or flat)
+  skyG=el('g',{},svg);
+  const top=CP[1]+(Math.min(...all.map(p=>p[1]))-CP[1])*TILT3D, sy=top-90;
+  defs.insertAdjacentHTML('beforeend',`<linearGradient id="alp" gradientUnits="userSpaceOnUse" x1="0" y1="${sy-90}" x2="0" y2="${sy+600}"><stop offset="0" stop-color="var(--rock)"/><stop offset=".5" stop-color="var(--rock)" stop-opacity=".6"/><stop offset="1" stop-color="var(--rock)" stop-opacity="0"/></linearGradient>`);
+  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:E-(CP[1]-sy)+200,fill:'url(#sky)'},skyG);
+  const X0=CP[0]-E,X1=CP[0]+E;
+  const ridge=`M${X0} ${sy+170} L${sx-900} ${sy+120} L${sx-380} ${sy+60} L${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20} L${sx+420} ${sy+40} L${sx+700} ${sy+20} L${X1} ${sy+110} L${X1} ${CP[1]+E} L${X0} ${CP[1]+E}Z`;
+  el('path',{d:ridge,fill:'url(#trees)'},skyG);el('path',{d:ridge,fill:'url(#alp)'},skyG);
+  el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--snow)','stroke-width':6,'stroke-linejoin':'round'},skyG);
+  world=el('g',{},svg);
+  const gClear=el('g',{},world), gTrail=el('g',{},world), gLift=el('g',{},world); gLbl=el('g',{},svg);
+  for(const c of connectors){el('path',{d:dstr(c.pts),class:'clear'},gClear);el('path',{d:dstr(c.pts),class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
+  for(const r of mapped){
+    r.clears=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'clear'+(s.glade?' glade':'')},gClear));
+    const g=el('g',{},gTrail); r.g=g;
+    r.lines=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'trail closed'},g));
+    r.groomEls=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'groom',style:'display:none'},g));
+    for(const s of r.segs) el('path',{d:dstr(s.pts),class:'hit'},g).addEventListener('click',()=>{if(!moved)select('r',r.key)});
+    let lp=null;for(const s of r.segs){const p=longest(s.pts);if(!lp||p.len>lp.len)lp=p}
+    r.lbl=el('text',{class:'lbl','text-anchor':'middle',dy:'-0.6em',style:'font-size:var(--fs)'},gLbl);
+    r.lbl.textContent=(r.ref?r.ref+' ':'')+r.name;
+    LBLS.push({el:r.lbl,a:lp.a,b:lp.b,pri:()=>selected===r.key?10:openSet.has(r.key)?(r.area==='MG'?4:6):2});
+  }
+  for(const l of lifts){
+    const g=el('g',{},gLift); l.g=g; const d=dstr(l.pts);
+    l.cable=el('path',{d,class:'cable off'},g);
+    l.chairs=el('path',{d,class:'chairs',style:'display:none'},g);
+    el('path',{d,class:'hit'},g).addEventListener('click',()=>{if(!moved)select('l',l.name)});
+    for(const p of [l.pts[0],l.pts[l.pts.length-1]]) TERMS.push({el:el('rect',{x:-7,y:-7,width:14,height:14,rx:2,class:'term',fill:l.type==='chair_lift'?'var(--red)':'#6b7785'},gLbl),p});
+    const lp=longest(l.pts);
+    l.lbl=el('text',{class:'lbl lift','text-anchor':'middle',dy:'1.45em',style:l.type==='chair_lift'?'font-size:var(--fs)':'font-size:calc(var(--fs) * .8)'},gLbl);
+    l.lbl.textContent=l.name.replace(' Magic Carpet',' carpet');
+    LBLS.push({el:l.lbl,a:lp.a,b:lp.b,pri:()=>l.type==='chair_lift'?8:3});
+  }
+  const mg=P(95,108), base=P(497,22);
+  const tM=el('text',{class:'lbl area','text-anchor':'middle'},gLbl);tM.textContent='Monster Glades';LBLS.push({el:tM,a:mg,b:mg,dy:-26,pri:()=>7});
+  const tB=el('text',{class:'lbl area','text-anchor':'middle'},gLbl);tB.textContent='Base area';LBLS.push({el:tB,a:base,b:base,dy:30,pri:()=>7});
+}
+function applyR(){if(world)world.setAttribute('transform',`translate(${C[0].toFixed(1)} ${C[1].toFixed(1)}) scale(1 ${TILT}) rotate(${R.toFixed(2)}) translate(${(-C[0]).toFixed(1)} ${(-C[1]).toFixed(1)})`);
+  if(skyG)skyG.style.opacity=(TILT<1?Math.max(0,1-Math.abs(R)/35):0).toFixed(2);
+  const tb=$('tilt');tb.setAttribute('aria-pressed',String(TILT<1));tb.textContent=TILT<1?'3D':'Flat';
+  $('needle').setAttribute('transform',`rotate(${(R+90).toFixed(1)})`);
+  $('north').title=Math.abs(R)<1&&TILT<1?'View from the base — tap for north up':'Tap for the view from the base';
+  placeLabels();try{localStorage.setItem('nak-view',JSON.stringify({R,TILT}))}catch(_){}}
+function keepCentre(fn){const q0=[vb.x+vb.w/2,vb.y+vb.h/2],pw=inv(q0);fn();const q1=fwd(pw);vb.x+=q1[0]-q0[0];vb.y+=q1[1]-q0[1];applyR();clampVB()}
+const setRot=nr=>keepCentre(()=>{R=((nr%360)+540)%360-180});
+const setTilt=t=>keepCentre(()=>{TILT=t});
+function paint(){
+  svg.classList.toggle('hideclosed',!showClosed);
+  for(const r of mapped){
+    const open=openSet.has(r.key), gr=groomSet.has(r.key);
+    r.lines.forEach((p,i)=>{p.setAttribute('class','trail '+(open?'open':'closed')+(r.segs[i].glade?' gl':''));if(open)p.setAttribute('stroke',DCOL[r.segs[i].d]);else p.removeAttribute('stroke')});
+    r.clears.forEach((p,i)=>p.setAttribute('class','clear'+(r.segs[i].glade?' glade':'')+(open?' on':'')));
+    r.groomEls.forEach(p=>p.style.display=gr&&open?'':'none');
+    r.lbl.style.display=(open||showAll||selected===r.key)?'':'none';
+    r.lbl.classList.toggle('off',!open);
+    r.g.classList.toggle('sel',selected===r.key);
+  }
+  for(const l of lifts){
+    const st=l.type==='platter'?{k:'closed'}:liftState(l.name);
+    l.cable.setAttribute('class','cable '+(st.k==='run'?'on':st.k==='later'||st.k==='done'?'idle':'off'));
+    l.chairs.style.display=st.k==='run'?'':'none';
+    l.lbl.style.display=l.type==='platter'&&!showAll?'none':'';
+  }
+  declutter();
+}
+
+// ---------- gestures ----------
+const ptrs=new Map(); let moved=false, startVB=null, startPt=null, startDist=0, startR=0, startAng=0, startPA=0;
+const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect(),s=vb.w/r.width;return[vb.x+(cx-r.left)*s,vb.y+(cy-r.top)*s]};
+const ctrAng=(x,y)=>{const r=svg.getBoundingClientRect();return Math.atan2(y-(r.top+r.height/2),x-(r.left+r.width/2))*180/Math.PI};
+function zoomAt(f,cx,cy){const p=cx==null?[vb.x+vb.w/2,vb.y+vb.h/2]:toSvg(cx,cy);const nw=Math.min(SPAN*2.2,Math.max(SPAN/14,vb.w*f)),k=nw/vb.w;vb.x=p[0]-(p[0]-vb.x)*k;vb.y=p[1]-(p[1]-vb.y)*k;vb.w=nw;clampVB()}
+svg.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey||e.altKey)setRot(R+(e.deltaY||e.deltaX)*0.15);else zoomAt(Math.exp(e.deltaY*0.0015),e.clientX,e.clientY)},{passive:false});
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;startVB={...vb};startR=R;
+  const a=[...ptrs.values()];startPt=a[0];startPA=ctrAng(e.clientX,e.clientY);
+  if(a.length===2){startDist=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);startAng=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])*180/Math.PI}svg.classList.add('drag')});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);const a=[...ptrs.values()],s=startVB.w/svg.getBoundingClientRect().width;
+  if(a.length===1){const dx=a[0][0]-startPt[0],dy=a[0][1]-startPt[1];if(!moved&&Math.hypot(dx,dy)>6){moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}
+    if(moved){if(e.shiftKey)setRot(startR+ctrAng(e.clientX,e.clientY)-startPA);else{vb.x=startVB.x-dx*s;vb.y=startVB.y-dy*s;clampVB()}}}
+  else if(a.length===2&&startDist){moved=true;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const an=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])*180/Math.PI;
+    vb={...startVB};R=startR;let dA=((an-startAng)%360+540)%360-180;if(Math.abs(dA)<6)dA=0;setRot(startR+dA);zoomAt(startDist/d,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2)}});
+const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)svg.classList.remove('drag');startVB={...vb};startR=R;const a=[...ptrs.values()];startPt=a[0];startDist=0;if(a[0])startPA=ctrAng(a[0][0],a[0][1])};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+$('zin').onclick=()=>zoomAt(1/1.6);$('zout').onclick=()=>zoomAt(1.6);
+$('rl').onclick=()=>setRot(R-15);$('rr').onclick=()=>setRot(R+15);
+$('tilt').onclick=()=>setTilt(TILT<1?1:TILT3D);
+$('north').onclick=()=>{if(Math.abs(R)<1&&TILT<1){R=-90;TILT=1}else{R=0;TILT=isPhone()&&ASP()>1.15?1:TILT3D}applyR();fitAll()};
+$('zreset').onclick=()=>{fitAll()};
+const tog=(id,fn)=>{$(id).onclick=e=>{const v=fn();e.currentTarget.setAttribute('aria-pressed',String(v));paint()}};
+tog('bClosed',()=>showClosed=!showClosed);tog('bNames',()=>showAll=!showAll);
+$('bKey').onclick=e=>{const L=$('legend');L.hidden=!L.hidden;e.currentTarget.setAttribute('aria-pressed',String(!L.hidden))};
+function focusPts(pts){if(!pts.length)return;pts=pts.map(fwd);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;const a=ASP();
+  const w=Math.max(SPAN/4,(Math.max(...xs)-Math.min(...xs))*1.7,(Math.max(...ys)-Math.min(...ys))*1.7/a);vb={x:cx-w/2,y:cy-w*a/2+(isPhone()?w*a*0.12:0),w,h:w*a};clampVB()}
+
+// ---------- views (phone) ----------
+function setView(v){document.body.dataset.view=v;for(const [id,k] of [['tbMap','map'],['tbRuns','runs'],['tbLifts','lifts']])$(id).setAttribute('aria-selected',String(k===v));
+  if(v==='map')requestAnimationFrame(()=>{setVB()})}
+$('tbMap').onclick=()=>setView('map');$('tbRuns').onclick=()=>setView('runs');$('tbLifts').onclick=()=>setView('lifts');
+
+// ---------- selection card ----------
+function select(kind,id,focus){
+  const card=$('card');
+  if(id==='@MG'){const g=mapped.filter(r=>r.area==='MG');selected=null;
+    card.innerHTML=`<button class="x" aria-label="Close">×</button><h3>${icon('mix')}<span>Monster Glades</span></h3><p class="st"></p><p class="a">19 gladed, ungroomed runs off the top of Gold Chair · advanced to intermediate</p>`;
+    const st=card.querySelector('.st');st.textContent=gladesOpen?'Open':'Closed today';st.classList.add(gladesOpen?'open':'closed');
+    card.hidden=false;card.querySelector('.x').onclick=()=>{card.hidden=true;paint()};setView('map');focusPts(g.flatMap(r=>r.segs.flatMap(s=>s.pts)));paint();return}
+  if(kind==='r'){
+    const r=runs.get(id), ex=!r?extraOpen.find(x=>'x:'+norm(x.name)===id):null;
+    if(!r&&!ex)return;
+    selected=r&&r.segs.length?id:null;
+    const isOpen=r?openSet.has(id):true, gr=r&&groomSet.has(id);
+    const name=r?r.name:ex.name, ref=r?r.ref:(ex.ref||'');
+    card.innerHTML=`<button class="x" aria-label="Close">×</button><h3>${r?icon(r.d):''}<span></span></h3><p class="st"></p><p class="a"></p><p class="b"></p>`;
+    card.querySelector('h3 span').textContent=(ref?ref+' · ':'')+name;
+    const st=card.querySelector('.st');st.textContent=isOpen?(gr?'Open · groomed':'Open'):'Closed today';st.classList.add(isOpen?'open':'closed');
+    card.querySelector('.a').textContent=r?[DNAME[r.d],r.area==='MG'?'Monster Glades (gladed, ungroomed)':''].filter(Boolean).join(' · '):'';
+    card.querySelector('.b').textContent=r&&!r.segs.length?'Not drawn on this map.':r&&r.approx?'Line position is approximate.':!r?'Listed open by Nakiska; not on this map.':'';
+    if(r&&focus){setView('map');focusPts(r.segs.flatMap(s=>s.pts))}
+  }else{
+    const l=lifts.find(x=>x.name===id); if(!l)return; selected=null;
+    const st=l.type==='platter'?{k:'closed',txt:'Ski patrol only',l:null}:liftState(l.name);
+    card.innerHTML=`<button class="x" aria-label="Close">×</button><h3><span></span></h3><p class="st"></p><p class="b"></p>`;
+    card.querySelector('h3 span').textContent=l.name;
+    const s=card.querySelector('.st');s.textContent=st.txt;s.classList.add(st.k==='run'?'open':'closed');
+    card.querySelector('.b').textContent=st.l?[st.l.schedule,st.l.open&&st.l.close?st.l.open+' – '+st.l.close:''].filter(Boolean).join(' · '):'';
+    if(focus){setView('map');focusPts(l.pts)}
+  }
+  card.hidden=false;card.querySelector('.x').onclick=()=>{card.hidden=true;selected=null;paint()};
+  paint();
+}
+
+// ---------- panels ----------
+const LIFTORDER=['Gold Chair','Olympic Chair','Silver Chair','Bronze Chair','Monster Magic Carpet','Ninja Magic Carpet'];
+function renderPanel(){
+  const c=(S&&S.counts)||{}, upd=S&&S.updatedAt?new Date(S.updatedAt):null, ok=upd&&!isNaN(upd);
+  $('stamp').innerHTML=S?`Updated <b>${esc(ok?upd.toLocaleString('en-CA',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—')}</b>`:esc(statusMsg);
+  const sn=(S&&S.snow)||{}, tp=(S&&S.temps)||{}, running=LIFTORDER.filter(n=>liftState(n).k==='run').length, nOpen=openCount();
+  const chips=S?[[`${running}/6`,'lifts running'],[`${nOpen}`,'runs open'],[`${c.runsGroomed??groomSet.size}`,'groomed'],[`${sn.h24??'–'} cm`,'new 24 h'],[`${sn.season??'–'} cm`,'season'],[`${tp.upperHigh??'–'}°/${tp.upperLow??'–'}°`,'upper mtn']]:[];
+  $('chips').innerHTML=chips.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
+  $('warn').textContent=S&&ok&&!reportIsToday()?`Showing the last report (${upd.toLocaleDateString('en-CA',{timeZone:'America/Edmonton',weekday:'long',month:'long',day:'numeric'})}). Today's comes in early morning.`:'';
+  $('tbRunsN').textContent=S?nOpen+' open':'';$('tbLiftsN').textContent=S?running+' on':'';
+  $('lifts').innerHTML=LIFTORDER.map(n=>{const st=liftState(n);const parts=[st.txt];if(st.l){if(st.l.schedule&&st.l.schedule!==st.txt)parts.push(st.l.schedule);if(st.l.open&&st.l.close)parts.push(st.l.open+'–'+st.l.close)}
+    return `<div class="lift" role="button" tabindex="0" data-n="${esc(n)}"><span class="n">${esc(n)}</span><span class="pill k-${st.k}">${pillTxt[st.k]}</span><span class="s">${esc(parts.join(' · '))}</span></div>`}).join('');
+  $('liftcount').textContent=S?`${running} running now`:'';
+  renderRuns();
+}
+const openCount=()=>[...openSet].filter(k=>(runs.get(k)||{}).area!=='MG').length+(gladesOpen?1:0)+extraOpen.length;
+function rowHtml(x){return `<div class="row${x.open?'':' off'}" role="button" tabindex="0" data-k="${esc(x.key)}">${icon(x.d)}<span class="num">${esc(x.ref)}</span><span class="nm">${esc(x.name)}</span><span class="tags">${x.open&&view==='all'?'<span class="tag o">open</span>':''}${x.gr?'<span class="tag g">groomed</span>':''}${x.mapped?'':'<span class="tag">not mapped</span>'}</span></div>`}
+function renderRuns(){
+  const q=norm($('q').value);
+  let list=[...runs.values()].filter(r=>r.official||openSet.has(r.key)).map(r=>({key:r.key,name:r.name,d:r.d,ref:r.ref||'',area:r.area,open:openSet.has(r.key),gr:groomSet.has(r.key),mapped:r.segs.length>0,sk:refKey(r)}));
+  list=list.concat(extraOpen.map(o=>({key:'x:'+norm(o.name),name:o.name,d:'',ref:o.ref||'',area:'',open:true,gr:false,mapped:false,sk:9999})));
+  if(view==='open') list=list.filter(x=>x.open);
+  if(q) list=list.filter(x=>norm(x.name).includes(q)||norm(x.ref)===q);
+  list.sort((a,b)=>a.sk-b.sk||a.name.localeCompare(b.name));
+  const main=list.filter(x=>x.area!=='MG'), mg=list.filter(x=>x.area==='MG');
+  $('runcount').textContent=S?`${openCount()} open`:'';
+  let html='';
+  const collapse=view==='open'&&gladesOpen&&!q;
+  if(main.length) html+=(mg.length?'<div class="grp">Main mountain</div>':'')+main.map(rowHtml).join('');
+  if(collapse) html+=`<div class="grp">Monster Glades</div><div class="row" role="button" tabindex="0" data-k="@MG">${icon('mix')}<span class="num">40–64</span><span class="nm">All 19 glade runs</span><span class="tags"></span></div>`;
+  else if(mg.length) html+='<div class="grp">Monster Glades</div>'+mg.map(rowHtml).join('');
+  $('runs').innerHTML=html||`<p class="empty">${S?(view==='open'?'No runs listed open in this report.':'No runs match.'):esc(statusMsg)}</p>`;
+}
+const act=(sel,fn)=>e=>{const t=e.target.closest(sel);if(!t)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();fn(t)};
+$('runs').addEventListener('click',act('.row',t=>select('r',t.dataset.k,true)));$('runs').addEventListener('keydown',act('.row',t=>select('r',t.dataset.k,true)));
+$('lifts').addEventListener('click',act('.lift',t=>select('l',t.dataset.n,true)));$('lifts').addEventListener('keydown',act('.lift',t=>select('l',t.dataset.n,true)));
+$('q').addEventListener('input',renderRuns);
+const segSel=v=>{view=v;$('tOpen').setAttribute('aria-selected',String(v==='open'));$('tAll').setAttribute('aria-selected',String(v==='all'));renderRuns()};
+$('tOpen').onclick=()=>segSel('open');$('tAll').onclick=()=>segSel('all');
+
+// ---------- start ----------
+function refresh(){indexStatus();renderPanel();paint()}
+drawStatic();
+try{const sv=JSON.parse(localStorage.getItem('nak-view')||'null');if(sv&&isFinite(sv.R)&&(sv.TILT===1||sv.TILT===TILT3D)){R=sv.R;TILT=sv.TILT}else if(isPhone()&&ASP()>1.15)TILT=1}catch(_){if(isPhone()&&ASP()>1.15)TILT=1}
+if(!isPhone()){$('legend').hidden=false;$('bKey').setAttribute('aria-pressed','true')}
+applyR();fitAll();refresh();
+let lastW=0;new ResizeObserver(()=>{const w=svg.getBoundingClientRect().width;if(w<10)return;if(lastW&&Math.abs(w-lastW)>2){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w*=w/lastW;vb.h=vb.w*ASP();vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;lastW=w;clampVB()}else{lastW=w;setVB()}}).observe(svg);
+setInterval(()=>{renderPanel();paint()},60000);
+// status.json beside the page: lets people who aren't signed in to Claude see the report too
+let fromFile=false;
+async function loadFile(){try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+  if(d&&typeof d==='object'&&d.updatedAt&&(!S||new Date(d.updatedAt)>new Date(S.updatedAt))){S=d;fromFile=true;refresh()}}catch(_){}}
+loadFile();setInterval(loadFile,5*60000);
+(async()=>{
+  const timer=setTimeout(()=>{if(!S){statusMsg='The live report can’t be reached yet — showing the map only.';renderPanel()}},10000);
+  const cl=window.claude; const db=cl&&cl.use?await cl.use('db').catch(()=>null):null;
+  if(!db){clearTimeout(timer);if(!S){statusMsg='Live status isn’t available right now — showing the map only.';renderPanel()}return}
+  db.doc('status/current').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    if(snap.exists){const d=snap.data();if(d&&typeof d==='object'&&(!S||!S.updatedAt||!d.updatedAt||new Date(d.updatedAt)>=new Date(S.updatedAt))){S=d;fromFile=false}}
+    else if(!snap.metadata.fromCache){statusMsg='No report has been loaded yet.'}
+    refresh();
+  },err=>{clearTimeout(timer);if(!S){statusMsg='The live report couldn’t be loaded ('+(err&&err.code||'error')+').';renderPanel()}});
+})();
+}
+</script>
+</body>
+</html>
