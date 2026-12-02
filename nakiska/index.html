@@ -136,6 +136,13 @@ footer a{color:inherit}
 .lbl.lift{fill:#b00000}
 .lbl.off{fill:#33414e;font-weight:700}
 .lbl.area{fill:#0b1a2c;font-size:calc(var(--fs) * 1.15)}
+.locmsg{position:absolute;left:10px;right:64px;top:62px;max-width:380px;background:var(--band);color:#fff;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:600;box-shadow:0 6px 18px #0004}
+.locmsg[hidden]{display:none}
+#loc[aria-pressed=true]{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.meacc{fill:#1a73e833;stroke:#1a73e8;stroke-width:1px;vector-effect:non-scaling-stroke}
+.medot{fill:#1a73e8;stroke:#fff}
+@media(prefers-reduced-motion:no-preference){.mepulse{animation:mep 2s ease-out infinite}}
+@keyframes mep{from{opacity:.6}to{opacity:0}}
 </style>
 </head>
 <body data-view="map">
@@ -163,6 +170,7 @@ footer a{color:inherit}
     <div class="ctl">
       <button class="btn" id="zin" aria-label="Zoom in">+</button>
       <button class="btn" id="zout" aria-label="Zoom out">−</button>
+      <button class="btn" id="loc" aria-label="Show my location" aria-pressed="false" title="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg></button>
       <button class="btn" id="rl" aria-label="Rotate left" title="Rotate left">↺</button>
       <button class="btn" id="rr" aria-label="Rotate right" title="Rotate right">↻</button>
       <button class="btn" id="north" aria-label="Switch between view from the base and north-up map"><svg width="28" height="28" viewBox="-14 -14 28 28" aria-hidden="true"><g id="needle"><path d="M0 -12 4.5 0 -4.5 0Z" fill="var(--red)"/><path d="M0 12 4.5 0 -4.5 0Z" fill="currentColor" opacity=".45"/></g></svg></button>
@@ -181,6 +189,7 @@ footer a{color:inherit}
       <span class="hint">Pinch to zoom, two fingers to twist. Compass: view from the base ↔ north up. Tap a run for details.</span>
     </div>
     <div class="card" id="card" hidden aria-live="polite"></div>
+    <div class="locmsg" id="locmsg" hidden aria-live="polite"></div>
   </section>
   <section id="vLifts" class="box"><h2>Lifts <small id="liftcount"></small></h2><div id="lifts"><p class="empty">Waiting for the lift report…</p></div></section>
   <section id="vRuns" class="box">
@@ -274,6 +283,7 @@ function indexStatus(){
 const svg=$('map');
 let vb={x:0,y:0,w:1,h:1}, world=null, skyG=null, gLbl=null;
 const LBLS=[], TERMS=[], C=CP;
+let me=null,meG=null,meAcc=null,meDot=null,mePulse=null,watchId=null,follow=false;
 const fwd=p=>{const a=R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p[0]-C[0],dy=p[1]-C[1];return[C[0]+dx*c-dy*s,C[1]+(dx*s+dy*c)*TILT]};
 const inv=q=>{const a=-R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=q[0]-C[0],dy=(q[1]-C[1])/TILT;return[C[0]+dx*c-dy*s,C[1]+dx*s+dy*c]};
 const nrmA=a=>{a=((a%360)+540)%360-180;if(a>90)a-=180;if(a<=-90)a+=180;return a};
@@ -292,7 +302,7 @@ function fitAll(){const b=contentBox(),sky=TILT<1&&Math.abs(R)<10,ph=isPhone(),B
   vb={w:B.w*k,h:B.h*k,x:(b.x+b.X)/2-(pl+(B.w-pl-pr)/2)*k,y:(b.y+b.Y)/2-(pt+(B.h-pt-pb)/2)*k};clampVB()}
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 function longest(pts){let best=-1,bi=0;for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(L>best){best=L;bi=i}}return{a:pts[bi],b:pts[bi+1]||pts[bi],len:best}}
-function placeLabels(){if(!gLbl)return;const k=vb.w/box().w;
+function placeLabels(){if(!gLbl)return;const k=vb.w/box().w;placeMe(k);
   for(const T of TERMS){const q=fwd(T.p);T.el.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${k.toFixed(3)})`)}
   for(const L of LBLS){const A=fwd(L.a),B=fwd(L.b);const ang=L.a===L.b?0:nrmA(Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI);
     L.el.setAttribute('transform',`translate(${((A[0]+B[0])/2+(L.dx||0)*k).toFixed(1)} ${((A[1]+B[1])/2+(L.dy||0)*k).toFixed(1)}) rotate(${ang.toFixed(1)})`)}
@@ -323,6 +333,7 @@ function drawStatic(){
   el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--snow)','stroke-width':6,'stroke-linejoin':'round'},skyG);
   world=el('g',{},svg);
   const gClear=el('g',{},world), gTrail=el('g',{},world), gLift=el('g',{},world); gLbl=el('g',{},svg);
+  meG=el('g',{style:'display:none'},svg);meAcc=el('circle',{class:'meacc',r:30},meG);mePulse=el('circle',{class:'meacc mepulse',r:30},meG);meDot=el('circle',{class:'medot',r:8},meG);
   for(const c of connectors){el('path',{d:dstr(c.pts),class:'clear'},gClear);el('path',{d:dstr(c.pts),class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
   for(const r of mapped){
     r.clears=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'clear'+(s.glade?' glade':'')},gClear));
@@ -389,7 +400,7 @@ svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY
   const a=[...ptrs.values()];startPt=a[0];startPA=ctrAng(e.clientX,e.clientY);
   if(a.length===2){startDist=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);startAng=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])*180/Math.PI}svg.classList.add('drag')});
 svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);const a=[...ptrs.values()],s=startVB.w/svg.getBoundingClientRect().width;
-  if(a.length===1){const dx=a[0][0]-startPt[0],dy=a[0][1]-startPt[1];if(!moved&&Math.hypot(dx,dy)>6){moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}
+  if(a.length===1){const dx=a[0][0]-startPt[0],dy=a[0][1]-startPt[1];if(!moved&&Math.hypot(dx,dy)>6){moved=true;follow=false;try{svg.setPointerCapture(e.pointerId)}catch(_){}}
     if(moved){if(e.shiftKey)setRot(startR+ctrAng(e.clientX,e.clientY)-startPA);else{vb.x=startVB.x-dx*s;vb.y=startVB.y-dy*s;clampVB()}}}
   else if(a.length===2&&startDist){moved=true;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const an=Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])*180/Math.PI;
     vb={...startVB};R=startR;let dA=((an-startAng)%360+540)%360-180;if(Math.abs(dA)<6)dA=0;setRot(startR+dA);zoomAt(startDist/d,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2)}});
@@ -405,6 +416,32 @@ tog('bClosed',()=>showClosed=!showClosed);tog('bNames',()=>showAll=!showAll);
 $('bKey').onclick=e=>{const L=$('legend');L.hidden=!L.hidden;e.currentTarget.setAttribute('aria-pressed',String(!L.hidden))};
 function focusPts(pts){if(!pts.length)return;pts=pts.map(fwd);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;const a=ASP();
   const w=Math.max(SPAN/4,(Math.max(...xs)-Math.min(...xs))*1.7,(Math.max(...ys)-Math.min(...ys))*1.7/a);vb={x:cx-w/2,y:cy-w*a/2+(isPhone()?w*a*0.12:0),w,h:w*a};clampVB()}
+
+// ---------- my location (stays on this phone; nothing is sent anywhere) ----------
+const ORIGIN={lon:-115.2,lat:50.94};
+function placeMe(k){if(!meG)return;if(!me){meG.style.display='none';return}
+  k=k||vb.w/box().w;const q=fwd(me.p);meG.style.display='';meG.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
+  const ra=Math.max(me.acc,6*k);meAcc.setAttribute('r',ra.toFixed(1));meAcc.setAttribute('transform',`scale(1 ${TILT})`);
+  mePulse.setAttribute('r',(ra*1.25).toFixed(1));mePulse.setAttribute('transform',`scale(1 ${TILT})`);
+  meDot.setAttribute('r',(8*k).toFixed(2));meDot.setAttribute('stroke-width',(3*k).toFixed(2))}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function nearest(p,onlyOpen){let best=null,bd=1e9;for(const r of mapped){if(onlyOpen&&!openSet.has(r.key))continue;for(const s of r.segs)for(let i=0;i<s.pts.length-1;i++){const d=segDist(p,s.pts[i],s.pts[i+1]);if(d<bd){bd=d;best=r}}}return{r:best,d:bd}}
+const locMsg=t=>{const m=$('locmsg');m.textContent=t||'';m.hidden=!t};
+function centreOn(p){const q=fwd(p);const a=ASP();if(vb.w>SPAN/2.5){vb.w=SPAN/3.2;vb.h=vb.w*a}vb.x=q[0]-vb.w/2;vb.y=q[1]-vb.h/2;clampVB()}
+function onPos(pos){const c=pos.coords,p=P((c.longitude-ORIGIN.lon)*1e4,(c.latitude-ORIGIN.lat)*1e4);
+  const n=nearest(p);
+  if(n.d>3000){me=null;placeMe();locMsg(`You're about ${Math.round(n.d/1000)} km from Nakiska — your dot will appear when you're on the hill.`);return}
+  const first=!me;me={p,acc:Math.min(c.accuracy||30,500)};placeMe();
+  if(follow||first)centreOn(p);
+  const no=nearest(p,true);const pick=no.r&&no.d<70?no:n;const r=pick.r;n.d=pick.d;locMsg(r&&n.d<70?`You're on or near ${r.ref?r.ref+' ':''}${r.name} — ${openSet.has(r.key)?'open':'closed today'}.`:(c.accuracy>100?'Location is rough right now (±'+Math.round(c.accuracy)+' m).':''))}
+function onErr(e){stopLoc();locMsg(e&&e.code===1?'Location is turned off for this page — allow it in your phone’s browser settings, then tap the button again.':'Couldn’t get your location. Try again in a moment.')}
+function stopLoc(){if(watchId!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watchId);watchId=null;me=null;follow=false;placeMe();$('loc').setAttribute('aria-pressed','false')}
+if(window.claude)$('loc').style.display='none'; // the claude.ai viewer blocks location; the GitHub site allows it
+$('loc').onclick=()=>{
+  if(watchId!=null){if(!follow&&me){follow=true;centreOn(me.p);return}stopLoc();locMsg('');return}
+  if(!navigator.geolocation){locMsg('This browser can’t share its location.');return}
+  follow=true;$('loc').setAttribute('aria-pressed','true');locMsg('Finding you…');
+  try{watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}catch(_){onErr()}};
 
 // ---------- views (phone) ----------
 function setView(v){document.body.dataset.view=v;for(const [id,k] of [['tbMap','map'],['tbRuns','runs'],['tbLifts','lifts']])$(id).setAttribute('aria-selected',String(k===v));
