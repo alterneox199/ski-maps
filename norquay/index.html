@@ -17,9 +17,9 @@
 --bg:light-dark(#f2f5f8,#0b131e);--ink:light-dark(#08131d,#f3f7fb);--mute:light-dark(#3b4d5e,#b4c2d0);
 --panel:light-dark(#ffffff,#121d2b);--line:light-dark(#c9d3dc,#2a3d54);
 --band:#14263d;--bandink:#eef3f8;
---sky1:light-dark(#9fb8cf,#0b1626);--sky2:light-dark(#dbe6ef,#1c2c40);
---rock:light-dark(#e9eef2,#3a4a5c);--forest:light-dark(#2d5639,#13261b);--tree:light-dark(#22472e,#0c1b12);
---snow:light-dark(#ffffff,#e3eaf1);--closed:light-dark(#b9c4ce,#8d9cab);
+--sky1:light-dark(#e4e7ea,#0e1114);--sky2:light-dark(#f1f2f4,#171a1e);
+--rock:light-dark(#ffffff,#22262b);--forest:light-dark(#f4f5f6,#16191d);--tree:light-dark(#f4f5f6,#16191d);--contour:light-dark(#c9ced3,#30363c);--contour2:light-dark(#9ca4ab,#4c545c);--trailbg:light-dark(#dde1e5,#2a2f35);
+--snow:light-dark(#ffffff,#0c0e10);--closed:light-dark(#8e979f,#7b858e);
 --green:#0b8a3e;--blue:#0a55c4;--black:#000000;--red:#e01b1b;--amber:#e09a12;
 --lw:4.5px;--cw:9.5px;--fsp:14;--safe-b:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -114,8 +114,9 @@ footer a{color:inherit}
 .runsnote{display:none;font-size:13px;color:var(--mute);margin-top:14px}
 .runsnote a{color:inherit}
 /* map drawing */
-.clear{fill:none;stroke:var(--snow);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:4.5px;opacity:.42}
-.clear.on{stroke-width:var(--cw);opacity:1}
+.clear{fill:none;stroke:var(--trailbg);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:4px}
+.clear.on{stroke:var(--snow);stroke-width:var(--cw)}
+.ctr{fill:none;stroke:var(--contour);stroke-width:.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}.ctr.mj{stroke:var(--contour2);stroke-width:1.2px}
 .clear.glade{stroke-dasharray:2 6;stroke-width:4px}
 .clear.glade.on{stroke-dasharray:4 3;stroke-width:7.5px}
 .trail{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -127,8 +128,8 @@ footer a{color:inherit}
 .sel .trail{stroke-width:calc(var(--lw) + 3px)}
 .sel .trail.closed{stroke:var(--amber);stroke-dasharray:none;opacity:1;display:inline}
 .cable{fill:none;stroke-width:3.5px;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.cable.on{stroke:var(--red)}.cable.idle{stroke:#ff8a8a}.cable.off{stroke:#dfe5eb;stroke-width:3px;stroke-dasharray:7 6}
-.chairs{fill:none;stroke:#fff;stroke-width:5.5px;stroke-linecap:round;stroke-dasharray:.1 34;vector-effect:non-scaling-stroke;animation:ride 3.2s linear infinite}
+.cable.on{stroke:var(--red)}.cable.idle{stroke:#ff8a8a}.cable.off{stroke:var(--closed);stroke-width:2.5px;stroke-dasharray:7 6}
+.chairs{fill:none;stroke:light-dark(#4a0000,#ffffff);stroke-width:5.5px;stroke-linecap:round;stroke-dasharray:.1 34;vector-effect:non-scaling-stroke;animation:ride 3.2s linear infinite}
 @keyframes ride{to{stroke-dashoffset:-34.1}}
 @media(prefers-reduced-motion:reduce){.chairs{animation:none}}
 .term{stroke:#fff;stroke-width:2px}
@@ -183,7 +184,7 @@ footer a{color:inherit}
       <span><svg width="16" height="16"><path d="M8 0 16 8 8 16 0 8Z" fill="var(--black)" stroke="#fff"/></svg>Advanced</span>
       <span><svg width="24" height="16"><path d="M6 1 12 8 6 15 0 8Z M18 1 24 8 18 15 12 8Z" fill="var(--black)" stroke="#fff"/></svg>Expert</span>
       <span><i class="sw" style="background:var(--red)"></i>Lift running</span><span><i class="sw" style="background:#ff8a8a"></i>Lift open later / done</span>
-      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#8d99a6 0 6px,transparent 6px 10px)"></i>Lift closed</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--closed) 0 6px,transparent 6px 10px)"></i>Lift closed</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,#fff 0 2px,var(--blue) 2px 6px)"></i>Groomed</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--closed) 0 4px,transparent 4px 8px)"></i>Closed run</span>
       <span class="hint">Pinch to zoom, two fingers to twist. Compass: view from the base ↔ north up. Tap a run for details.</span>
@@ -279,22 +280,31 @@ function indexStatus(){
 }
 
 
-// ---------- relief shading from the elevation grid (grayscale light from the north-west) ----------
-function reliefURL(){try{
+// ---------- contour lines from the elevation grid (20 m, darker every 100 m) ----------
+function contours(step,major){try{
   const {cols,rows,min,max}=DEM,raw=atob(DEM.b64),E=new Float32Array(cols*rows);for(let k=0;k<E.length;k++)E[k]=min+raw.charCodeAt(k)/255*(max-min);
-  const KL=P(1,0)[1], dx=(DEM.lon1-DEM.lon0)*1e4/(cols-1)*KL, dy=(DEM.lat1-DEM.lat0)*1e4/(rows-1)*11.12, ex=1.6;
-  const A=315*Math.PI/180,hA=40*Math.PI/180,L=[Math.sin(A)*Math.cos(hA),Math.cos(A)*Math.cos(hA),Math.sin(hA)];
-  const at=(i,j)=>E[Math.max(0,Math.min(rows-1,j))*cols+Math.max(0,Math.min(cols-1,i))];
-  const c=document.createElement('canvas');c.width=rows;c.height=cols;const g=c.getContext('2d'),img=g.createImageData(rows,cols),d=img.data;
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-    const gx=(at(i+1,j)-at(i-1,j))/(2*dx)*ex, gy=(at(i,j+1)-at(i,j-1))/(2*dy)*ex, n=Math.hypot(gx,gy,1);
-    const s=Math.max(0,(-gx*L[0]-gy*L[1]+L[2])/n), flat=L[2];
-    const v=(s-flat)*1.9, edge=Math.min(1,Math.min(i,j,cols-1-i,rows-1-j)/6);
-    const o=(i*rows+j)*4, a=Math.min(1,Math.abs(v))*0.62*edge, w=v>0?255:0;
-    d[o]=w;d[o+1]=w;d[o+2]=w;d[o+3]=Math.round(a*255)}
-  g.putImageData(img,0,0);
-  const big=document.createElement('canvas');big.width=rows*4;big.height=cols*4;const bg=big.getContext('2d');bg.imageSmoothingEnabled=true;bg.imageSmoothingQuality='high';bg.drawImage(c,0,0,big.width,big.height);
-  return big.toDataURL('image/png')}catch(_){return null}}
+  const toP=(i,j)=>P((DEM.lon0+(DEM.lon1-DEM.lon0)*i/(cols-1)-ORIGIN.lon)*1e4,(DEM.lat0+(DEM.lat1-DEM.lat0)*j/(rows-1)-ORIGIN.lat)*1e4);
+  const out={minor:'',major:''};
+  for(let lv=Math.ceil(min/step)*step;lv<max;lv+=step){
+    const segs=[];const v=(i,j)=>E[j*cols+i];
+    const ip=(i1,j1,i2,j2)=>{const a=v(i1,j1),b=v(i2,j2),t=(lv-a)/(b-a);return [i1+(i2-i1)*t,j1+(j2-j1)*t]};
+    for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
+      const a=v(i,j)>=lv,b=v(i+1,j)>=lv,c=v(i+1,j+1)>=lv,d=v(i,j+1)>=lv,k=(a?8:0)|(b?4:0)|(c?2:0)|(d?1:0);if(k===0||k===15)continue;
+      const T=()=>ip(i,j,i+1,j),Rr=()=>ip(i+1,j,i+1,j+1),B=()=>ip(i,j+1,i+1,j+1),Lf=()=>ip(i,j,i,j+1);
+      const pairs={1:[[Lf,B]],2:[[B,Rr]],3:[[Lf,Rr]],4:[[T,Rr]],5:[[Lf,T],[B,Rr]],6:[[T,B]],7:[[Lf,T]],8:[[Lf,T]],9:[[T,B]],10:[[T,Rr],[Lf,B]],11:[[T,Rr]],12:[[Lf,Rr]],13:[[B,Rr]],14:[[Lf,B]]}[k];
+      for(const [f,g] of pairs)segs.push([f(),g()])}
+    // join segments into polylines
+    const key=p=>p[0].toFixed(3)+','+p[1].toFixed(3),ends=new Map();
+    segs.forEach((s,n)=>{for(const e of [0,1]){const kk=key(s[e]);(ends.get(kk)||ends.set(kk,[]).get(kk)).push([n,e])}});
+    const used=new Uint8Array(segs.length);let d='';
+    for(let n=0;n<segs.length;n++){if(used[n])continue;used[n]=1;let line=[segs[n][0],segs[n][1]];
+      for(const dir of [1,0]){let grow=true;while(grow){grow=false;const tip=dir?line[line.length-1]:line[0];
+        for(const [m,e] of ends.get(key(tip))||[]){if(used[m])continue;used[m]=1;const nx=segs[m][1-e];dir?line.push(nx):line.unshift(nx);grow=true;break}}}
+      // one pass of corner rounding so lines read as smooth contours
+      if(line.length>2){const sm=[line[0]];for(let q=0;q<line.length-1;q++){const A=line[q],Bq=line[q+1];sm.push([A[0]*.75+Bq[0]*.25,A[1]*.75+Bq[1]*.25],[A[0]*.25+Bq[0]*.75,A[1]*.25+Bq[1]*.75])}sm.push(line[line.length-1]);line=sm}
+      d+='M'+line.map(q=>{const pp=toP(q[0],q[1]);return pp[0].toFixed(1)+' '+pp[1].toFixed(1)}).join('L')}
+    if(lv%major===0)out.major+=d;else out.minor+=d}
+  return out}catch(_){return null}}
 
 // ---------- map ----------
 const svg=$('map');
@@ -338,7 +348,7 @@ function drawStatic(){
   defs.innerHTML=`<pattern id="trees" width="30" height="24" patternUnits="userSpaceOnUse"><rect width="30" height="24" fill="var(--forest)"/><path d="M7 4 11 12H3Z M7 9 12 18H2Z M22 10 26 18H18Z M22 15 27 24H17Z" fill="var(--tree)"/></pattern>
   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>`;
   const E=20000;
-  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'url(#trees)'},svg);
+  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'var(--forest)'},svg);
   // backdrop for the view from the base: sky, ridge and alpine wash (screen space, fades when turned or flat)
   skyG=el('g',{},svg);
   const top=CP[1]+(Math.min(...all.map(p=>p[1]))-CP[1])*TILT3D, sy=top-90;
@@ -346,12 +356,11 @@ function drawStatic(){
   el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:E-(CP[1]-sy)+200,fill:'url(#sky)'},skyG);
   const X0=CP[0]-E,X1=CP[0]+E;
   const ridge=`M${X0} ${sy+170} L${sx-900} ${sy+120} L${sx-380} ${sy+60} L${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20} L${sx+420} ${sy+40} L${sx+700} ${sy+20} L${X1} ${sy+110} L${X1} ${CP[1]+E} L${X0} ${CP[1]+E}Z`;
-  el('path',{d:ridge,fill:'url(#trees)'},skyG);el('path',{d:ridge,fill:'url(#alp)'},skyG);
-  el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--snow)','stroke-width':6,'stroke-linejoin':'round'},skyG);
+  el('path',{d:ridge,fill:'var(--forest)'},skyG);el('path',{d:ridge,fill:'url(#alp)'},skyG);
+  el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--contour2)','stroke-width':3,'stroke-linejoin':'round'},skyG);
   world=el('g',{},svg);
-  const rel=reliefURL();
-  if(rel){const a=P((DEM.lon0+115.2*0)*0,0);const x0=P(0,(DEM.lat0-ORIGIN.lat)*1e4)[0],x1=P(0,(DEM.lat1-ORIGIN.lat)*1e4)[0],y0=P((DEM.lon0-ORIGIN.lon)*1e4,0)[1],y1=P((DEM.lon1-ORIGIN.lon)*1e4,0)[1];
-    el('image',{href:rel,x:x0,y:y0,width:x1-x0,height:y1-y0,preserveAspectRatio:'none',style:'pointer-events:none'},world)}
+  const ct=contours(20,100);
+  if(ct){el('path',{d:ct.minor,class:'ctr'},world);el('path',{d:ct.major,class:'ctr mj'},world)}
   const gClear=el('g',{},world), gTrail=el('g',{},world), gLift=el('g',{},world); gLbl=el('g',{},svg);
   meG=el('g',{style:'display:none'},svg);meAcc=el('circle',{class:'meacc',r:30},meG);mePulse=el('circle',{class:'meacc mepulse',r:30},meG);meDot=el('circle',{class:'medot',r:8},meG);
   for(const c of connectors){el('path',{d:dstr(c.pts),class:'clear'},gClear);el('path',{d:dstr(c.pts),class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
