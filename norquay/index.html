@@ -213,6 +213,8 @@ const OFF=[["","North American","adv","NA",""],["","Memorial Bowl","adv","NA",""
 const GRP={NA:"North American Chair",SP:"Spirit Chair",CA:"Cascade Chair",MY:"Mystic Chair",SD:"Sundance Carpet",RU:"Rundle Carpet"};
 const LCODE={NORTHAMERICANCHAIR:"NA",SPIRITCHAIR:"SP",CASCADECHAIR:"CA",MYSTICCHAIR:"MY",SUNDANCECARPET:"SD",RUNDLECARPET:"RU"};
 
+const DEM={lon0:-115.628,lon1:-115.590,lat0:51.190,lat1:51.220,cols:56,rows:72,min:1440,max:2387,b64:"qJyOgXZtZFtXVVlgaHF5goqSmZeUjYiFgXl0dXd3dXBpYVlQSUM/OTErJR8aFREODAoIBgUDAQComoyAdmxjXVlaXmZud3+IkJmfnZqUkIuHgXt9f316dGxkW1NMR0I8NC0mIBsXExAODAoIBgQDAaWXin91a2ReXl9lbHR9hY6Wn6akoZyXk46IhIWGg312bmZeVlBKRj83MCkiHRkVEhANDAoIBgUDoZSIfnVrZGJiZmtyeoKLlJ2mrquno5+alZGNjIuGf3hxaWBZU05IQjozLCUgGxcTEQ8ODAoIBwafkod+dWtnZmhscniAiJKbpa+3s6+rpaCbl5ORjod/d3FpYltVUEpDPDYvKSMeGhUTERAODQsKCZ6SiH92bWlqbXJ4f4eRm6SuuMC8uLOrpZ+bl5SOhn12cGljXVdRSkQ/OTMtJiEcFxUTEhEQDg0MnpKJgHdwbW9zeX+HkJqkrrfCyMW/t6+oop2Yk42EfHVvaWJcVk5IQz86NC8pIx4ZGBcWFBMSERCelIuCeXNxdXqAh4+Zo623wcrPysC4sKmhm5aQiYJ6c21nYFlSS0dCPjo1MCokIBwbGhkYFxUUE6CWjYR8d3d8gYiQmKKstsDJ0NXMw7qwqJ+Zk4yGfndwamNcVU9KRkE9OTQwKiUgHh4eHRwbGRgXopiPhn97e4GHj5afqLK9x9DW2NDGvLCnnZePiIF5c2xlXlhSTkpFQDw3My8pJSIhISEhHx8dHByjmpGIgn+Bh42VnaWvucPN1trb08i7r6WblIyFfXZwaGFcVlJOS0ZBPDczLyomJCQkJCQjIiEgIKadlIuFhIeNk5uiqrO9yNHa3d3TxrmtpJqSi4R8dW1mYVtXU1BNSEM+ODQvKycnJycnJycmJSQkqaCXjomKjZKYn6evuMLM1d3e3dHEuKyimZKKg3tzbGZgXFhVU09KRD85NDAsKioqKioqKykpKSmro5qRjpCTmZ6lq7S9x9HZ3t/cz8K2q6GYkImCenNtZ2JeW1hUT0pEPjg0Mi8tLS0tLS0tLS0tL62knJaTlpqfpKqwucLM1tvg3trNv7SqoJePiIF6dG5pZWFeWlRPSUM9ODYzMTAwMDAwMDAwMDEzr6agmpqdoaWqsLfAyNLa3+Lf2cy+s6mgl5CJgnx2cW1oZWBaVE1HQj06NzUzMzMzMzMzNDQ0NTiwqaOhoaWorLC3vsbN1t/i5N/Yy76zqaCYkYqEfnl0cGxnYFlSS0dCPjs5NzY2NjY2Nzc3Nzg6PLOsqKeorK+zt77GzdTd4uTl3tfKvrSpoJqUjYiCfHdxbWZfWFFLRkI/PDo4ODg4OTk6Ojo7PD5AtrGtrrCzt7q+xs7V3OHk5eTe1cq+tKihnZeRi4V/eHJsZV5XUEpGQkA+PDo6Ojo7PD09PT5AQkS7tbO1t7q+wcbO1dzh4+Xl5NzUyb2yp6GdmZOMhn94cmtlXldQSkZDQT89PDw8PD09P0BBQkNGSL+7ubu/wsXJztXb4OPl5uXi29LHu7CmoZ6ak4yFf3hxa2ReV1FKR0RCQD8+Pj4+PkBBQkRFR0lMxcHAw8bJzdHV2+Dk5ujo5eDZ0MW5rqWgnpiSi4V+eHFqZF1WUEtIRUNBQD8/P0BAQUNERkhJTE7Lx8fKzdHU2d3j6Ovs7Orm3tbOw7aspJ+blpGLhH13cGpjXFVPSkhGREJCQUFBQUJDRUZISUtNT9HPz9LV2Nzg5evw8fHu6+Pb08zAs6qinZmTjoiCfHVvaGFaVE9LSUdFRENDQ0NDQ0VGSElLTU9R2NbW2dzg4+nv9Pf38u/o4NfPx7ywp5+alI+KhH95c2xlXlhTT0tKSEdFRUVFRUVFRkhJS01PUVLf3d3g5Ofs8vf7/Pjy7OXc08vEua6lnpeRi4aAfHZwaWJcV1NPTEpJSEdHR0dHR0dISktNTlBSVOTi5Ofs8PP5/P769e7n4dnRysK4raWel5CJg314cmxnYVtXU09MS0pJSUlJSUlISEpLTU5QUlNU6Onr8PT3+v3/+/bw6uTe19DIwLaspJ2WjoiBe3VvamRfWlZTT0xLS0pKSklJSUlJSkxNT1BSU1Pu7/L3+vz8/vr18evl39nSysK8s6minJaPiIF6dG5pYl1ZVlJOS0tKSklJSUlJSUpLTE1PUFBRUfL1+fz//vz59O/s5uDa1M3EvbevpqCblo6HgHlzbWZgXFhVUU5KSklJSUlISEhJSktMTU5PT1BQ8vX5+/379/Pt6eXf3NbQyL+4saigm5eRi4V+d3FrZV9bV1NQTElIR0dHR0dHSElKS0tMTU5PT0/t8fT4+vby7Obi3drY0szEurKpoZqVko2Ig3t1b2ljXVlVUk5LSEdGRkVGRkdISUpKS0xNTk5OTuXp7vH07+vm4NvV1NLMx7+2raSclpGNh4N+d3JsZmBbWFRQTUpIRkRERERFR0hISkpLTExNTExL2t/j6Ovo5N/Z1M/MysbCurKqoJiRjIaBfXlzbmhjXlpWUk9LSUZFQ0NDREVHR0hJSktLTEtKSUfQ1drf4+Dd2NPNyMXDv7u0raWclY6Ign15dG9qZWBbWFRQTUlHRUNCQkNERUZHSElKSkpJSEdFRMfM0NXZ19bRzcjCvrq2s62poZmSjIZ/eXRua2ZiXVlWUk9LSEZEQkFCQ0RFRkdISUhIR0ZEQ0FAv8PHzNDPz8vHwry4s6+rp6SdlpGKhH13cWxoY19bV1RQTUlGREJBQUJCQ0RGRkdHRkVEQkA+Ozq5vMDEx8fIxcO9t7KsqKWhnpmVkImCfHZvaWVgXFhVUk5LR0RCQUFBQUJDREVFRERDQkA9Ozg1M7O2ubu9v8G/vbiyrKain5yZlpKOiIJ7dW5oY15aVVJPS0hFQkBAQUFBQUJDQ0NCQD48OTYzMS4rrK+xs7S2ubi5tK6oop6al5SRkI2Ignt1bmhiXVdRTktIRUI/P0BAQUFBQUFBQD47ODUyLywpJySlp6mqq66wsrSvqaOdmZaSkI6Ni4aCe3VuaGJcVU9MSEVCQD0+Pj8/QEBAPz48OTUyLisoJSIfHZ+goaKjpamrramloJqWkY6LiYmGhIJ7dW5oYlxVTkpGQ0A+Ozs8PT4+Pj07OTYzLysnJCAdGxkYmZmZmpueoaSnpKGcl5KNiYeFhIODgHp1bmhiXFVOSUVBPjs5OTo7PDw7OTc0MCwoJCAdGhkXGBiTk5OUlJeanZ+dm5iTj4qGgoB/f358eHVuaGJcVU9KRUE8OTc3ODg5OTg2Mi4qJSEdGhcXFhcZGY2NjY2NkJOVl5aXlJCMh4J+e3t6enl3dG5oYlxWUEpEQDs4NTQ1Njc2NC8rJyMfGxkWFhYYGhwdiIeHh4eKjI2PkJGQjIiDf3p3d3Z1dHNybGdhW1VQSkVAOzczMjM0MzEtKCQfHBgXFxYWGBoeISKCgYGBgYOEhoiKjYyIhH97dnNycXBwcG9rZmBaVVBKRUA6NjEwMDAvKyYiHRoXFhYXFxkcHyQnKHx7e3t7fX5/goWJiISAfHdzcG5sbGxtbGhjXVhTTklEPjk0Ly4tLComIR0aFxcXFxkaHSEmKi4wdnZ1dnZ3eHp9gISEgHx4dHBsamhoaGloZWBbV1FMR0I9ODMuLCooJiIdGhgYGBkbHB8jKC0xNTdwcHBwcXFydHh8gIF+e3dzbmpoZWVlZmVhXVlUT0tGQTw3Mi0rJyUhHRoYGRocHiAiJisvNDg7PWpqamtrbGxvcnd+f316dnJtaWViYmJiYV5aVlJOS0ZAOzYxLCglIR0aFxgaHiEkJiktMjY6PUFEZWVlZmZnZ2pvdXx+fHt3cm1oZGBgX19eWlZSUE1KRUE8NjEsKSQfGxcYGh4iJiosMDU4PUBESEpiYWJiYmNkZ210enx+fXhzbWhjXl5dXFtWUlBOTEpGQTw2MS0oIx4ZFxkdIicrLzM3Oz9CRkpNUF5eXl5eX2BlbHJ4e358eHNtZ2JdXVpZV1NPTkxKSERBPDcyLikkHxkYGh8kKS4zNzs/Q0dKTlJVWlpaWlpbXmRqcHV4e3p3c21nYl1aV1VTUE5MSkhGQ0E9ODMvKyUgGhgcISYrMTY7P0NHS05TV1tXVlZWVlhcYmhtcXR3d3VybGdhXVlVVFFOS0pIRkRCQDw3My8qJiEbGx4iKC0yNzxARElNUldbYFRTUlJSVVleZGlsb3FycG5qZmFdWlZTT0xJR0ZEQkA+OjYyLionIx4dICQpLzQ4PEBGS1FWWl9kUVBOTk9SVlthZGdpbG1sa2hmYV1aVlFNSkdGQ0JAPjs4NDAsKSYiHh8iJiwwNTk9QUdMUVdbYWhPTUtLTVBTWFxgYmRnaGdmZGJfXVlVUU1KR0RCQD07ODQwLSkmIyAgISUpLjI2Oj5CR0xSV15ka01LSEhLTVBUWFtdX2FiYWFgX15cWFRQTElGQ0A+Ozk1MS4qJiQiISIkKCwwNDg8QENITFJYX2dvSkdFRkhKTVBUVlhaXF1cXFxbWVdUUk5LSEVCQD07NzMvKyclIiIiJCYqLjI3Oz5BREhMU1phaXJGRENDREdKTU9SU1VXV1dXV1ZVU1FQTUpHREJAPTo2MS0pJSMiIyQlKCwxNjo+QkRHS09WW2NrdERCQEFCREZIS01OUFFSUlNSUVBOTUtJR0REQkA9OjYwLCcjIiIjJCcrLzQ5PkJGSUxQU1hcY2x1QUA/Pz9AQkRGSElLTE1NTk1NS0pIR0VEQ0NBPz06NS8qJSMiIyQmKi4zODxCRktNUVVZXF9mbHU/PTw8PT0+QEJCREVHSEhISEhHRURCQT8/Pz08OjcyLCcjISIjJSgsMTY7QEVKT1NYXGBiZGlsczw7Ojo6Ozs8PT0/QEFCQ0NDQ0JAPz48Ozs7Ojk2My8qJSIhIiQnKzA0OT5DSE5TWV5iZmhqbG50OTg3Nzc4ODg5OTo7PD09Pj4/PTw7OTg3NjY1NDEuKiYjISEjJikuMzg9QkdMUVddY2htb3J0dHg2NTU1NTU1NTU1NjY3Nzg4OTo4NzY1MzIyMTAuKykmIyEhIiUoLTI2O0BFSk9VWmFobnN3ent7fTMyMjIyMjMyMjIyMjMzMzQ0NTQzMjAvLS0sKignJSMhISIkJywwNTo+Q0hNUlheZWxyeHyBg4WGMDAwLy8vMC8vLy8vLy8vLzAxMDAuLCspKCclJCMiISEiJCYrLzQ4PUJHS1BWXGJpcHZ9g4iLjY8tLS0tLS0tLS0tLS0sLCwsLSwsLCooJyYkIyIiISIjIyUnKi8zOD1BRktPVFlgZm10eoGHjZCUliwsLCwsLCwsLCwsLCwsKyoqKCgoJiUjJCMiISEhJCYnKCsvMzc8QUVKT1NYXWRqcXd+hYuSlpqe"}; // elevation grid (Mapzen/AWS Terrain Tiles), row = north, col = east
+const ORIGIN={lon:-115.63,lat:51.19};
 const NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -276,6 +278,24 @@ function indexStatus(){
   for(const o of (S&&Array.isArray(S.groomedRuns)?S.groomedRuns:[])){const r=find(o);if(r)groomSet.add(r.key)}
 }
 
+
+// ---------- relief shading from the elevation grid (grayscale light from the north-west) ----------
+function reliefURL(){try{
+  const {cols,rows,min,max}=DEM,raw=atob(DEM.b64),E=new Float32Array(cols*rows);for(let k=0;k<E.length;k++)E[k]=min+raw.charCodeAt(k)/255*(max-min);
+  const KL=P(1,0)[1], dx=(DEM.lon1-DEM.lon0)*1e4/(cols-1)*KL, dy=(DEM.lat1-DEM.lat0)*1e4/(rows-1)*11.12, ex=1.6;
+  const A=315*Math.PI/180,hA=40*Math.PI/180,L=[Math.sin(A)*Math.cos(hA),Math.cos(A)*Math.cos(hA),Math.sin(hA)];
+  const at=(i,j)=>E[Math.max(0,Math.min(rows-1,j))*cols+Math.max(0,Math.min(cols-1,i))];
+  const c=document.createElement('canvas');c.width=rows;c.height=cols;const g=c.getContext('2d'),img=g.createImageData(rows,cols),d=img.data;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const gx=(at(i+1,j)-at(i-1,j))/(2*dx)*ex, gy=(at(i,j+1)-at(i,j-1))/(2*dy)*ex, n=Math.hypot(gx,gy,1);
+    const s=Math.max(0,(-gx*L[0]-gy*L[1]+L[2])/n), flat=L[2];
+    const v=(s-flat)*1.9, edge=Math.min(1,Math.min(i,j,cols-1-i,rows-1-j)/6);
+    const o=(i*rows+j)*4, a=Math.min(1,Math.abs(v))*0.62*edge, w=v>0?255:0;
+    d[o]=w;d[o+1]=w;d[o+2]=w;d[o+3]=Math.round(a*255)}
+  g.putImageData(img,0,0);
+  const big=document.createElement('canvas');big.width=rows*4;big.height=cols*4;const bg=big.getContext('2d');bg.imageSmoothingEnabled=true;bg.imageSmoothingQuality='high';bg.drawImage(c,0,0,big.width,big.height);
+  return big.toDataURL('image/png')}catch(_){return null}}
+
 // ---------- map ----------
 const svg=$('map');
 let vb={x:0,y:0,w:1,h:1}, world=null, skyG=null, gLbl=null;
@@ -329,6 +349,9 @@ function drawStatic(){
   el('path',{d:ridge,fill:'url(#trees)'},skyG);el('path',{d:ridge,fill:'url(#alp)'},skyG);
   el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--snow)','stroke-width':6,'stroke-linejoin':'round'},skyG);
   world=el('g',{},svg);
+  const rel=reliefURL();
+  if(rel){const a=P((DEM.lon0+115.2*0)*0,0);const x0=P(0,(DEM.lat0-ORIGIN.lat)*1e4)[0],x1=P(0,(DEM.lat1-ORIGIN.lat)*1e4)[0],y0=P((DEM.lon0-ORIGIN.lon)*1e4,0)[1],y1=P((DEM.lon1-ORIGIN.lon)*1e4,0)[1];
+    el('image',{href:rel,x:x0,y:y0,width:x1-x0,height:y1-y0,preserveAspectRatio:'none',style:'pointer-events:none'},world)}
   const gClear=el('g',{},world), gTrail=el('g',{},world), gLift=el('g',{},world); gLbl=el('g',{},svg);
   meG=el('g',{style:'display:none'},svg);meAcc=el('circle',{class:'meacc',r:30},meG);mePulse=el('circle',{class:'meacc mepulse',r:30},meG);meDot=el('circle',{class:'medot',r:8},meG);
   for(const c of connectors){el('path',{d:dstr(c.pts),class:'clear'},gClear);el('path',{d:dstr(c.pts),class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
@@ -414,7 +437,7 @@ function focusPts(pts){if(!pts.length)return;pts=pts.map(fwd);const xs=pts.map(p
   const w=Math.max(SPAN/4,(Math.max(...xs)-Math.min(...xs))*1.7,(Math.max(...ys)-Math.min(...ys))*1.7/a);vb={x:cx-w/2,y:cy-w*a/2+(isPhone()?w*a*0.12:0),w,h:w*a};clampVB()}
 
 // ---------- my location (stays on this phone; nothing is sent anywhere) ----------
-const ORIGIN={lon:-115.63,lat:51.19};
+
 function placeMe(k){if(!meG)return;if(!me){meG.style.display='none';return}
   k=k||vb.w/box().w;const q=fwd(me.p);meG.style.display='';meG.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
   const ra=Math.max(me.acc,6*k);meAcc.setAttribute('r',ra.toFixed(1));meAcc.setAttribute('transform',`scale(1 ${TILT})`);
