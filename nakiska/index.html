@@ -17,8 +17,8 @@
 --bg:light-dark(#f2f5f8,#0b131e);--ink:light-dark(#08131d,#f3f7fb);--mute:light-dark(#3b4d5e,#b4c2d0);
 --panel:light-dark(#ffffff,#121d2b);--line:light-dark(#c9d3dc,#2a3d54);
 --band:#14263d;--bandink:#eef3f8;
---sky1:light-dark(#e4e7ea,#0e1114);--sky2:light-dark(#f1f2f4,#171a1e);
---rock:light-dark(#ffffff,#22262b);--forest:light-dark(#f4f5f6,#16191d);--tree:light-dark(#f4f5f6,#16191d);--contour:light-dark(#c9ced3,#30363c);--contour2:light-dark(#9ca4ab,#4c545c);--trailbg:light-dark(#dde1e5,#2a2f35);
+--sky:light-dark(#cfe6f8,#132436);
+--forest:light-dark(#c6cbd0,#2c3137);--trailbg:light-dark(#e4e7ea,#3d444c);
 --snow:light-dark(#ffffff,#0c0e10);--closed:light-dark(#8e979f,#7b858e);
 --green:#0b8a3e;--blue:#0a55c4;--black:#000000;--red:#e01b1b;--amber:#e09a12;
 --lw:4.5px;--cw:9.5px;--fsp:14;--safe-b:env(safe-area-inset-bottom,0px)}
@@ -116,7 +116,6 @@ footer a{color:inherit}
 /* map drawing */
 .clear{fill:none;stroke:var(--trailbg);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:4px}
 .clear.on{stroke:var(--snow);stroke-width:var(--cw)}
-.ctr{fill:none;stroke:var(--contour);stroke-width:.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}.ctr.mj{stroke:var(--contour2);stroke-width:1.2px}
 .clear.glade{stroke-dasharray:2 6;stroke-width:4px}
 .clear.glade.on{stroke-dasharray:4 3;stroke-width:7.5px}
 .trail{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -231,6 +230,15 @@ const icon=d=>d==='easy'?'<svg width="18" height="18" aria-label="Easy"><circle 
  :d==='exp'?'<svg width="24" height="18" aria-label="Expert"><path d="M6 2 11 9 6 16 1 9Z M18 2 23 9 18 16 13 9Z" fill="var(--black)" stroke="#fff"/></svg>'
  :d==='mix'?'<svg width="24" height="18" aria-label="Advanced to intermediate"><path d="M6 2 11 9 6 16 1 9Z" fill="var(--black)" stroke="#fff"/><rect x="13" y="4" width="10" height="10" fill="var(--blue)"/></svg>':'<svg width="18" height="18"></svg>';
 
+// ---------- elevation at any plan point (bilinear on the grid) ----------
+const ZG=(()=>{const raw=atob(DEM.b64),E=new Float32Array(DEM.cols*DEM.rows);for(let k=0;k<E.length;k++)E[k]=DEM.min+raw.charCodeAt(k)/255*(DEM.max-DEM.min);return E})();
+const KL=P(1,0)[1];
+function zAt(p){const lon=ORIGIN.lon+p[1]/KL/1e4,lat=ORIGIN.lat+p[0]/11.12/1e4;
+  let i=(lon-DEM.lon0)/(DEM.lon1-DEM.lon0)*(DEM.cols-1),j=(lat-DEM.lat0)/(DEM.lat1-DEM.lat0)*(DEM.rows-1);
+  i=Math.max(0,Math.min(DEM.cols-1.001,i));j=Math.max(0,Math.min(DEM.rows-1.001,j));const i0=Math.floor(i),j0=Math.floor(j),fi=i-i0,fj=j-j0,v=(a,b)=>ZG[b*DEM.cols+a];
+  return v(i0,j0)*(1-fi)*(1-fj)+v(i0+1,j0)*fi*(1-fj)+v(i0,j0+1)*(1-fi)*fj+v(i0+1,j0+1)*fi*fj}
+const withZ=p=>{p[2]=zAt(p);return p};
+
 // ---------- build runs and lifts ----------
 const offBy=new Map(OFF.map(o=>[norm(o[1]),{ref:o[0],name:o[1],d:o[2],area:o[3]||''}]));
 const runs=new Map(), lifts=[], connectors=[];
@@ -248,6 +256,9 @@ for(const g of GEO){
 for(const [k,o] of offBy) if(!runs.has(k)) runs.set(k,{key:k,name:o.name,ref:o.ref,d:o.d,area:o.area,segs:[],approx:false,official:true});
 const mapped=[...runs.values()].filter(r=>r.segs.length);
 const all=mapped.flatMap(r=>r.segs.flatMap(s=>s.pts)).concat(lifts.flatMap(l=>l.pts));
+for(const p of all)withZ(p);for(const c of connectors)c.pts.forEach(withZ);
+// the terrain grid as plan points, for the mountain's outline in 3D
+const GRID=[];for(let j=0;j<DEM.rows;j++)for(let i=0;i<DEM.cols;i++){const q=P((DEM.lon0+(DEM.lon1-DEM.lon0)*i/(DEM.cols-1)-ORIGIN.lon)*1e4,(DEM.lat0+(DEM.lat1-DEM.lat0)*j/(DEM.rows-1)-ORIGIN.lat)*1e4);q[2]=ZG[j*DEM.cols+i];GRID.push(q)}
 const CP=[(Math.min(...all.map(p=>p[0]))+Math.max(...all.map(p=>p[0])))/2,(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2];
 const refKey=r=>{const m=String(r.ref).match(/^(\d+)([a-z]?)$/i);return m?(+m[1])*10+(m[2]?m[2].charCodeAt(0)-96:0):9999};
 const dstr=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
@@ -283,38 +294,15 @@ function indexStatus(){
 }
 
 
-// ---------- contour lines from the elevation grid (20 m, darker every 100 m) ----------
-function contours(step,major){try{
-  const {cols,rows,min,max}=DEM,raw=atob(DEM.b64),E=new Float32Array(cols*rows);for(let k=0;k<E.length;k++)E[k]=min+raw.charCodeAt(k)/255*(max-min);
-  const toP=(i,j)=>P((DEM.lon0+(DEM.lon1-DEM.lon0)*i/(cols-1)-ORIGIN.lon)*1e4,(DEM.lat0+(DEM.lat1-DEM.lat0)*j/(rows-1)-ORIGIN.lat)*1e4);
-  const out={minor:'',major:''};
-  for(let lv=Math.ceil(min/step)*step;lv<max;lv+=step){
-    const segs=[];const v=(i,j)=>E[j*cols+i];
-    const ip=(i1,j1,i2,j2)=>{const a=v(i1,j1),b=v(i2,j2),t=(lv-a)/(b-a);return [i1+(i2-i1)*t,j1+(j2-j1)*t]};
-    for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
-      const a=v(i,j)>=lv,b=v(i+1,j)>=lv,c=v(i+1,j+1)>=lv,d=v(i,j+1)>=lv,k=(a?8:0)|(b?4:0)|(c?2:0)|(d?1:0);if(k===0||k===15)continue;
-      const T=()=>ip(i,j,i+1,j),Rr=()=>ip(i+1,j,i+1,j+1),B=()=>ip(i,j+1,i+1,j+1),Lf=()=>ip(i,j,i,j+1);
-      const pairs={1:[[Lf,B]],2:[[B,Rr]],3:[[Lf,Rr]],4:[[T,Rr]],5:[[Lf,T],[B,Rr]],6:[[T,B]],7:[[Lf,T]],8:[[Lf,T]],9:[[T,B]],10:[[T,Rr],[Lf,B]],11:[[T,Rr]],12:[[Lf,Rr]],13:[[B,Rr]],14:[[Lf,B]]}[k];
-      for(const [f,g] of pairs)segs.push([f(),g()])}
-    // join segments into polylines
-    const key=p=>p[0].toFixed(3)+','+p[1].toFixed(3),ends=new Map();
-    segs.forEach((s,n)=>{for(const e of [0,1]){const kk=key(s[e]);(ends.get(kk)||ends.set(kk,[]).get(kk)).push([n,e])}});
-    const used=new Uint8Array(segs.length);let d='';
-    for(let n=0;n<segs.length;n++){if(used[n])continue;used[n]=1;let line=[segs[n][0],segs[n][1]];
-      for(const dir of [1,0]){let grow=true;while(grow){grow=false;const tip=dir?line[line.length-1]:line[0];
-        for(const [m,e] of ends.get(key(tip))||[]){if(used[m])continue;used[m]=1;const nx=segs[m][1-e];dir?line.push(nx):line.unshift(nx);grow=true;break}}}
-      // one pass of corner rounding so lines read as smooth contours
-      if(line.length>2){const sm=[line[0]];for(let q=0;q<line.length-1;q++){const A=line[q],Bq=line[q+1];sm.push([A[0]*.75+Bq[0]*.25,A[1]*.75+Bq[1]*.25],[A[0]*.25+Bq[0]*.75,A[1]*.25+Bq[1]*.75])}sm.push(line[line.length-1]);line=sm}
-      d+='M'+line.map(q=>{const pp=toP(q[0],q[1]);return pp[0].toFixed(1)+' '+pp[1].toFixed(1)}).join('L')}
-    if(lv%major===0)out.major+=d;else out.minor+=d}
-  return out}catch(_){return null}}
 
 // ---------- map ----------
 const svg=$('map');
-let vb={x:0,y:0,w:1,h:1}, world=null, skyG=null, gLbl=null;
+let vb={x:0,y:0,w:1,h:1}, world=null, skyG=null, gLbl=null, outline=null;
 const LBLS=[], TERMS=[], C=CP;
 let me=null,meG=null,meAcc=null,meDot=null,mePulse=null,watchId=null,follow=false;
-const fwd=p=>{const a=R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p[0]-C[0],dy=p[1]-C[1];return[C[0]+dx*c-dy*s,C[1]+(dx*s+dy*c)*TILT]};
+const Z0=DEM.min, ZX=0.8; // vertical exaggeration in the 3D view
+const VZ=()=>TILT<1?Math.sqrt(1-TILT*TILT)*ZX:0;
+const fwd=p=>{const a=R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=p[0]-C[0],dy=p[1]-C[1];return[C[0]+dx*c-dy*s,C[1]+(dx*s+dy*c)*TILT-((p[2]??Z0)-Z0)*VZ()]};
 const inv=q=>{const a=-R*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=q[0]-C[0],dy=(q[1]-C[1])/TILT;return[C[0]+dx*c-dy*s,C[1]+dx*s+dy*c]};
 const nrmA=a=>{a=((a%360)+540)%360-180;if(a>90)a-=180;if(a<=-90)a+=180;return a};
 const box=()=>{const r=svg.getBoundingClientRect();return{w:Math.max(r.width,200),h:Math.max(r.height,200)}};
@@ -327,10 +315,12 @@ function clampVB(){vb.w=Math.min(SPAN*2.2,Math.max(SPAN/14,vb.w));vb.h=vb.w*ASP(
   vb.x=Math.min(b.X-vb.w*0.25,Math.max(b.x-vb.w*0.75,vb.x));vb.y=Math.min(b.Y-vb.h*0.25,Math.max(b.y-vb.h*0.75-200,vb.y));setVB()}
 function fitAll(){const b=contentBox(),sky=TILT<1&&Math.abs(R)<10,ph=isPhone(),B=box();
   // screen padding keeps the summit and base clear of the floating buttons
-  const pl=ph?14:30,pr=ph?66:76,pt=(ph?66:70)+(sky?40:0),pb=ph?26:40;
+  const pl=ph?14:30,pr=ph?66:76,pt=(ph?66:70)+(sky?(ph?70:110):0),pb=ph?26:40;
   const k=Math.max((b.X-b.x)/(B.w-pl-pr),(b.Y-b.y)/(B.h-pt-pb));
   vb={w:B.w*k,h:B.h*k,x:(b.x+b.X)/2-(pl+(B.w-pl-pr)/2)*k,y:(b.y+b.Y)/2-(pt+(B.h-pt-pb)/2)*k};clampVB()}
-function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const PATHS=[];
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs){if(k==='_pts'){PATHS.push({e,pts:attrs[k]});continue}e.setAttribute(k,attrs[k])}if(parent)parent.appendChild(e);return e}
+function reproject(){for(const r of PATHS)r.e.setAttribute('d',dstr(r.pts.map(fwd)));drawOutline()}
 function longest(pts){let best=-1,bi=0;for(let i=0;i<pts.length-1;i++){const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(L>best){best=L;bi=i}}return{a:pts[bi],b:pts[bi+1]||pts[bi],len:best}}
 function placeLabels(){if(!gLbl)return;const k=vb.w/box().w;placeMe(k);
   for(const T of TERMS){const q=fwd(T.p);T.el.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) scale(${k.toFixed(3)})`)}
@@ -346,59 +336,55 @@ function declutter(){if(dcPending)return;dcPending=true;requestAnimationFrame(()
     if(hit&&L.pri()<9) L.el.style.visibility='hidden'; else placed.push(r)}})}
 function drawStatic(){
   svg.innerHTML='';LBLS.length=0;TERMS.length=0;
-  const xs=all.map(p=>p[0]);const sx=CP[0]+(P(0,70)[0]-CP[0]);
-  const defs=el('defs',{},svg);
-  defs.innerHTML=`<pattern id="trees" width="30" height="24" patternUnits="userSpaceOnUse"><rect width="30" height="24" fill="var(--forest)"/><path d="M7 4 11 12H3Z M7 9 12 18H2Z M22 10 26 18H18Z M22 15 27 24H17Z" fill="var(--tree)"/></pattern>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>`;
-  const E=20000;
+  PATHS.length=0;
+  const E=40000;
   el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'var(--forest)'},svg);
-  // backdrop for the view from the base: sky, ridge and alpine wash (screen space, fades when turned or flat)
   skyG=el('g',{},svg);
-  const top=CP[1]+(Math.min(...all.map(p=>p[1]))-CP[1])*TILT3D, sy=top-90;
-  defs.insertAdjacentHTML('beforeend',`<linearGradient id="alp" gradientUnits="userSpaceOnUse" x1="0" y1="${sy-90}" x2="0" y2="${sy+600}"><stop offset="0" stop-color="var(--rock)"/><stop offset=".5" stop-color="var(--rock)" stop-opacity=".6"/><stop offset="1" stop-color="var(--rock)" stop-opacity="0"/></linearGradient>`);
-  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:E-(CP[1]-sy)+200,fill:'url(#sky)'},skyG);
-  const X0=CP[0]-E,X1=CP[0]+E;
-  const ridge=`M${X0} ${sy+170} L${sx-900} ${sy+120} L${sx-380} ${sy+60} L${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20} L${sx+420} ${sy+40} L${sx+700} ${sy+20} L${X1} ${sy+110} L${X1} ${CP[1]+E} L${X0} ${CP[1]+E}Z`;
-  el('path',{d:ridge,fill:'var(--forest)'},skyG);el('path',{d:ridge,fill:'url(#alp)'},skyG);
-  el('path',{d:`M${sx-160} ${sy+10} L${sx} ${sy-90} L${sx+150} ${sy-20}`,fill:'none',stroke:'var(--contour2)','stroke-width':3,'stroke-linejoin':'round'},skyG);
+  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'var(--sky)'},skyG);
+  outline=el('path',{fill:'var(--forest)'},skyG);
   world=el('g',{},svg);
-  const ct=contours(20,100);
-  if(ct){el('path',{d:ct.minor,class:'ctr'},world);el('path',{d:ct.major,class:'ctr mj'},world)}
   const gClear=el('g',{},world), gTrail=el('g',{},world), gLift=el('g',{},world); gLbl=el('g',{},svg);
   meG=el('g',{style:'display:none'},svg);meAcc=el('circle',{class:'meacc',r:30},meG);mePulse=el('circle',{class:'meacc mepulse',r:30},meG);meDot=el('circle',{class:'medot',r:8},meG);
-  for(const c of connectors){el('path',{d:dstr(c.pts),class:'clear'},gClear);el('path',{d:dstr(c.pts),class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
+  for(const c of connectors){el('path',{_pts:c.pts,class:'clear'},gClear);el('path',{_pts:c.pts,class:'trail',stroke:'var(--closed)','stroke-width':'2px',opacity:.6},gTrail)}
   for(const r of mapped){
-    r.clears=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'clear'+(s.glade?' glade':'')},gClear));
+    r.clears=r.segs.map(s=>el('path',{_pts:s.pts,class:'clear'+(s.glade?' glade':'')},gClear));
     const g=el('g',{},gTrail); r.g=g;
-    r.lines=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'trail closed'},g));
-    r.groomEls=r.segs.map(s=>el('path',{d:dstr(s.pts),class:'groom',style:'display:none'},g));
-    for(const s of r.segs) el('path',{d:dstr(s.pts),class:'hit'},g).addEventListener('click',()=>{if(!moved)select('r',r.key)});
+    r.lines=r.segs.map(s=>el('path',{_pts:s.pts,class:'trail closed'},g));
+    r.groomEls=r.segs.map(s=>el('path',{_pts:s.pts,class:'groom',style:'display:none'},g));
+    for(const s of r.segs) el('path',{_pts:s.pts,class:'hit'},g).addEventListener('click',()=>{if(!moved)select('r',r.key)});
     let lp=null;for(const s of r.segs){const p=longest(s.pts);if(!lp||p.len>lp.len)lp=p}
     r.lbl=el('text',{class:'lbl','text-anchor':'middle',dy:'-0.6em',style:'font-size:var(--fs)'},gLbl);
     r.lbl.textContent=(r.ref?r.ref+' ':'')+r.name;
     LBLS.push({el:r.lbl,a:lp.a,b:lp.b,pri:()=>selected===r.key?10:openSet.has(r.key)?(r.area==='MG'?4:6):2});
   }
   for(const l of lifts){
-    const g=el('g',{},gLift); l.g=g; const d=dstr(l.pts);
-    l.cable=el('path',{d,class:'cable off'},g);
-    l.chairs=el('path',{d,class:'chairs',style:'display:none'},g);
-    el('path',{d,class:'hit'},g).addEventListener('click',()=>{if(!moved)select('l',l.name)});
+    const g=el('g',{},gLift); l.g=g; const d=l.pts;
+    l.cable=el('path',{_pts:d,class:'cable off'},g);
+    l.chairs=el('path',{_pts:d,class:'chairs',style:'display:none'},g);
+    el('path',{_pts:d,class:'hit'},g).addEventListener('click',()=>{if(!moved)select('l',l.name)});
     for(const p of [l.pts[0],l.pts[l.pts.length-1]]) TERMS.push({el:el('rect',{x:-7,y:-7,width:14,height:14,rx:2,class:'term',fill:l.type==='chair_lift'?'var(--red)':'#6b7785'},gLbl),p});
     const lp=longest(l.pts);
     l.lbl=el('text',{class:'lbl lift','text-anchor':'middle',dy:'1.45em',style:l.type==='chair_lift'?'font-size:var(--fs)':'font-size:calc(var(--fs) * .8)'},gLbl);
     l.lbl.textContent=l.name.replace(' Magic Carpet',' carpet');
     LBLS.push({el:l.lbl,a:lp.a,b:lp.b,pri:()=>l.type==='chair_lift'?8:3});
   }
-  const mg=P(95,108), base=P(497,22);
+  const mg=withZ(P(95,108)), base=withZ(P(497,22));
   const tM=el('text',{class:'lbl area','text-anchor':'middle'},gLbl);tM.textContent='Monster Glades';LBLS.push({el:tM,a:mg,b:mg,dy:-26,pri:()=>7});
   const tB=el('text',{class:'lbl area','text-anchor':'middle'},gLbl);tB.textContent='Base area';LBLS.push({el:tB,a:base,b:base,dy:30,pri:()=>7});
 }
-function applyR(){if(world)world.setAttribute('transform',`translate(${C[0].toFixed(1)} ${C[1].toFixed(1)}) scale(1 ${TILT}) rotate(${R.toFixed(2)}) translate(${(-C[0]).toFixed(1)} ${(-C[1]).toFixed(1)})`);
-  if(skyG)skyG.style.opacity=(TILT<1?Math.max(0,1-Math.abs(R)/35):0).toFixed(2);
+// top edge of the terrain as seen from the current angle: gray below, sky above
+function drawOutline(){if(!outline||!skyG)return;if(TILT>=1||Math.abs(R)>35){skyG.style.display='none';return}skyG.style.display='';
+  const Q=GRID.map(fwd);let x0=Infinity,x1=-Infinity;for(const q of Q){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0]}
+  const N=180,top=new Array(N).fill(Infinity);for(const q of Q){const b=Math.round((q[0]-x0)/(x1-x0)*(N-1));if(q[1]<top[b])top[b]=q[1]}
+  for(let b=0;b<N;b++)if(!isFinite(top[b]))top[b]=top[b-1]??top.find(isFinite);
+  const sm=top.map((v,b)=>(top[Math.max(0,b-1)]+2*v+top[Math.min(N-1,b+1)])/4),E=40000;
+  let d=`M${(x0-E).toFixed(0)} ${sm[0].toFixed(1)}`;for(let b=0;b<N;b++)d+=`L${(x0+(x1-x0)*b/(N-1)).toFixed(1)} ${sm[b].toFixed(1)}`;
+  d+=`L${(x1+E).toFixed(0)} ${sm[N-1].toFixed(1)}L${(x1+E).toFixed(0)} ${(CP[1]+E).toFixed(0)}L${(x0-E).toFixed(0)} ${(CP[1]+E).toFixed(0)}Z`;outline.setAttribute('d',d)}
+function applyR(){reproject();
   const tb=$('tilt');tb.setAttribute('aria-pressed',String(TILT<1));tb.textContent=TILT<1?'3D':'Flat';
   $('needle').setAttribute('transform',`rotate(${(R+90).toFixed(1)})`);
   $('north').title=Math.abs(R)<1&&TILT<1?'View from the base — tap for north up':'Tap for the view from the base';
-  placeLabels();try{localStorage.setItem('nak-view',JSON.stringify({R,TILT}))}catch(_){}}
+  placeLabels();try{localStorage.setItem('nak-view2',JSON.stringify({R,TILT}))}catch(_){}}
 function keepCentre(fn){const q0=[vb.x+vb.w/2,vb.y+vb.h/2],pw=inv(q0);fn();const q1=fwd(pw);vb.x+=q1[0]-q0[0];vb.y+=q1[1]-q0[1];applyR();clampVB()}
 const setRot=nr=>keepCentre(()=>{R=((nr%360)+540)%360-180});
 const setTilt=t=>keepCentre(()=>{TILT=t});
@@ -441,7 +427,7 @@ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 $('zin').onclick=()=>zoomAt(1/1.6);$('zout').onclick=()=>zoomAt(1.6);
 $('rl').onclick=()=>setRot(R-15);$('rr').onclick=()=>setRot(R+15);
 $('tilt').onclick=()=>setTilt(TILT<1?1:TILT3D);
-$('north').onclick=()=>{if(Math.abs(R)<1&&TILT<1){R=-90;TILT=1}else{R=0;TILT=isPhone()&&ASP()>1.15?1:TILT3D}applyR();fitAll()};
+$('north').onclick=()=>{if(Math.abs(R)<1&&TILT<1){R=-90;TILT=1}else{R=0;TILT=TILT3D}applyR();fitAll()};
 $('zreset').onclick=()=>{fitAll()};
 const tog=(id,fn)=>{$(id).onclick=e=>{const v=fn();e.currentTarget.setAttribute('aria-pressed',String(v));paint()}};
 tog('bClosed',()=>showClosed=!showClosed);tog('bNames',()=>showAll=!showAll);
@@ -460,7 +446,7 @@ function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((
 function nearest(p,onlyOpen){let best=null,bd=1e9;for(const r of mapped){if(onlyOpen&&!openSet.has(r.key))continue;for(const s of r.segs)for(let i=0;i<s.pts.length-1;i++){const d=segDist(p,s.pts[i],s.pts[i+1]);if(d<bd){bd=d;best=r}}}return{r:best,d:bd}}
 const locMsg=t=>{const m=$('locmsg');m.textContent=t||'';m.hidden=!t};
 function centreOn(p){const q=fwd(p);const a=ASP();if(vb.w>SPAN/2.5){vb.w=SPAN/3.2;vb.h=vb.w*a}vb.x=q[0]-vb.w/2;vb.y=q[1]-vb.h/2;clampVB()}
-function onPos(pos){const c=pos.coords,p=P((c.longitude-ORIGIN.lon)*1e4,(c.latitude-ORIGIN.lat)*1e4);
+function onPos(pos){const c=pos.coords,p=withZ(P((c.longitude-ORIGIN.lon)*1e4,(c.latitude-ORIGIN.lat)*1e4));
   const n=nearest(p);
   if(n.d>3000){me=null;placeMe();locMsg(`You're about ${Math.round(n.d/1000)} km from Nakiska — your dot will appear when you're on the hill.`);return}
   const first=!me;me={p,acc:Math.min(c.accuracy||30,500)};placeMe();
@@ -555,7 +541,7 @@ $('tOpen').onclick=()=>segSel('open');$('tAll').onclick=()=>segSel('all');
 // ---------- start ----------
 function refresh(){indexStatus();renderPanel();paint()}
 drawStatic();
-try{const sv=JSON.parse(localStorage.getItem('nak-view')||'null');if(sv&&isFinite(sv.R)&&(sv.TILT===1||sv.TILT===TILT3D)){R=sv.R;TILT=sv.TILT}else if(isPhone()&&ASP()>1.15)TILT=1}catch(_){if(isPhone()&&ASP()>1.15)TILT=1}
+try{const sv=JSON.parse(localStorage.getItem('nak-view2')||'null');if(sv&&isFinite(sv.R)&&(sv.TILT===1||sv.TILT===TILT3D)){R=sv.R;TILT=sv.TILT}}catch(_){}
 if(!isPhone()){$('legend').hidden=false;$('bKey').setAttribute('aria-pressed','true')}
 applyR();fitAll();refresh();
 let lastW=0;new ResizeObserver(()=>{const w=svg.getBoundingClientRect().width;if(w<10)return;if(lastW&&Math.abs(w-lastW)>2){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w*=w/lastW;vb.h=vb.w*ASP();vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;lastW=w;clampVB()}else{lastW=w;setVB()}}).observe(svg);
