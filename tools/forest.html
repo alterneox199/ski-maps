@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>forest…</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script>
+// temporary helper: draws OpenStreetMap forest areas for a bounding box as a black-on-white mask
+const q=new URLSearchParams(location.search),[w,s,e,n]=q.get('bbox').split(',').map(Number),W=+q.get('w'),H=+q.get('h');
+const c=document.getElementById('c');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+const X=lon=>(lon-w)/(e-w)*W,Y=lat=>(n-lat)/(n-s)*H;
+const ql=`[out:json][timeout:60];(way["natural"="wood"](${s},${w},${n},${e});way["landuse"="forest"](${s},${w},${n},${e});relation["natural"="wood"](${s},${w},${n},${e});relation["landuse"="forest"](${s},${w},${n},${e}););out geom;`;
+fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(ql)).then(r=>r.json()).then(d=>{
+  const p=new Path2D();let nw=0,nr=0;
+  const ring=geom=>{geom.forEach((pt,i)=>i?p.lineTo(X(pt.lon),Y(pt.lat)):p.moveTo(X(pt.lon),Y(pt.lat)));p.closePath()};
+  for(const el of d.elements){if(el.type==='way'&&el.geometry){ring(el.geometry);nw++}
+    if(el.type==='relation'&&el.members){nr++;for(const m of el.members)if(m.geometry)ring(m.geometry)}}
+  g.fillStyle='#000';g.fill(p,'evenodd');document.title=`forest ways=${nw} relations=${nr}`;
+}).catch(err=>document.title='ERR '+err);
+</script>
