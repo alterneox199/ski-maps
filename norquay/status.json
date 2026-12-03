@@ -1,30 +1,113 @@
 {
-  "updatedAt": "2026-12-03T13:05:24Z",
-  "source": "banffnorquay.com",
-  "reportStamp": "Conditions update for Thursday, December 3.",
-  "note": "We have 4 runs and 3 lifts open, with good coverage and excellent grooming. Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
-  "counts": {"runsOpen": 4, "runsTotal": 80, "runsGroomed": 4, "liftsOpen": 3, "liftsTotal": 6},
-  "snow": {"overnight": 0, "h24": 1, "d7": 7, "baseLower": 30, "baseUpper": 35, "season": 40},
-  "temps": {"current": -2, "high": -1, "low": -4},
-  "lifts": [
-    {"name": "North American Chair", "state": "closed", "schedule": "Closed", "open": "9:30 AM", "close": "4:30 PM"},
-    {"name": "Spirit Chair", "state": "closed", "schedule": "Closed", "open": "9:30 AM", "close": "4:30 PM"},
-    {"name": "Cascade Chair", "state": "open", "schedule": "Open", "open": "9:30 AM", "close": "4:30 PM"},
-    {"name": "Mystic Chair", "state": "closed", "schedule": "Closed", "open": "9:30 AM", "close": "4:30 PM"},
-    {"name": "Sundance Carpet", "state": "open", "schedule": "Open", "open": "9:30 AM", "close": "4:30 PM"},
-    {"name": "Rundle Carpet", "state": "open", "schedule": "Open", "open": "10:30 AM", "close": "4:30 PM"},
-    {"name": "Tube Park", "state": "closed", "schedule": "Closed", "open": "", "close": ""}
-  ],
-  "openRuns": [
-    {"name": "Sundance", "lift": "Sundance Carpet"},
-    {"name": "Zoomer", "lift": "Cascade Chair"},
-    {"name": "Cascade", "lift": "Cascade Chair"},
-    {"name": "Slow Dance", "lift": "Rundle Carpet"}
-  ],
-  "groomedRuns": [
-    {"name": "Sundance", "lift": "Sundance Carpet"},
-    {"name": "Zoomer", "lift": "Cascade Chair"},
-    {"name": "Cascade", "lift": "Cascade Chair"},
-    {"name": "Slow Dance", "lift": "Rundle Carpet"}
-  ]
+ "updatedAt": "2026-12-03T17:02:11Z",
+ "source": "banffnorquay.com",
+ "reportStamp": "Conditions update for Thursday, December 3.",
+ "note": "We have 4 runs and 3 lifts open, with good coverage and excellent grooming. Rundle Carpet more than doubles our beginner terrain. Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
+ "counts": {
+  "runsOpen": 4,
+  "runsTotal": 80,
+  "runsGroomed": 4,
+  "liftsOpen": 3,
+  "liftsTotal": 6
+ },
+ "snow": {
+  "overnight": 0,
+  "h24": 1,
+  "d7": 7,
+  "baseLower": 30,
+  "baseUpper": 35,
+  "season": 40
+ },
+ "temps": {
+  "current": -2,
+  "high": -1,
+  "low": -4
+ },
+ "lifts": [
+  {
+   "name": "North American Chair",
+   "state": "closed",
+   "schedule": "Closed",
+   "open": "9:30 AM",
+   "close": "4:30 PM"
+  },
+  {
+   "name": "Spirit Chair",
+   "state": "closed",
+   "schedule": "Closed",
+   "open": "9:30 AM",
+   "close": "4:30 PM"
+  },
+  {
+   "name": "Cascade Chair",
+   "state": "open",
+   "schedule": "Open",
+   "open": "9:30 AM",
+   "close": "4:30 PM"
+  },
+  {
+   "name": "Mystic Chair",
+   "state": "closed",
+   "schedule": "Closed",
+   "open": "9:30 AM",
+   "close": "4:30 PM"
+  },
+  {
+   "name": "Sundance Carpet",
+   "state": "open",
+   "schedule": "Open",
+   "open": "9:30 AM",
+   "close": "4:30 PM"
+  },
+  {
+   "name": "Rundle Carpet",
+   "state": "open",
+   "schedule": "Open",
+   "open": "10:30 AM",
+   "close": "4:30 PM"
+  },
+  {
+   "name": "Tube Park",
+   "state": "closed",
+   "schedule": "Closed",
+   "open": "",
+   "close": ""
+  }
+ ],
+ "openRuns": [
+  {
+   "name": "Sundance",
+   "lift": "Sundance Carpet"
+  },
+  {
+   "name": "Zoomer",
+   "lift": "Cascade Chair"
+  },
+  {
+   "name": "Cascade",
+   "lift": "Cascade Chair"
+  },
+  {
+   "name": "Slow Dance",
+   "lift": "Rundle Carpet"
+  }
+ ],
+ "groomedRuns": [
+  {
+   "name": "Sundance",
+   "lift": "Sundance Carpet"
+  },
+  {
+   "name": "Zoomer",
+   "lift": "Cascade Chair"
+  },
+  {
+   "name": "Cascade",
+   "lift": "Cascade Chair"
+  },
+  {
+   "name": "Slow Dance",
+   "lift": "Rundle Carpet"
+  }
+ ]
 }
