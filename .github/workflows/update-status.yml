@@ -1,0 +1,44 @@
+name: Update ski status
+
+# Reads Nakiska's and Norquay's websites and refreshes nakiska/status.json and
+# norquay/status.json, which the maps on GitHub Pages load. Runs by itself on
+# GitHub's servers; nobody needs to be signed in to anything.
+on:
+  schedule:
+    # every 30 minutes from about 5 AM to 6 PM Mountain time (times here are UTC)
+    - cron: "7,37 11-23 * * *"
+    - cron: "7 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read the resort websites
+        run: python3 scripts/update_status.py
+      - name: Publish any changes
+        run: |
+          git add nakiska/status.json norquay/status.json
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git -c user.name="ski-status-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update ski status"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs origin main || git rebase --abort
+          done
+          exit 1
