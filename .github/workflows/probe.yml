@@ -2,6 +2,8 @@ name: probe
 on:
   push:
     branches: [probe-scraper]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -20,7 +22,11 @@ jobs:
             curl -sSL -A "$UA" -o out/$1.html -w "$1 %{http_code} %{size_download}\n" "$2" || echo "$1 failed"
           done
           ls -la out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: pages
-          path: out
+          path: repo
+      - name: Commit pages to probe branch
+        run: |
+          mkdir -p repo/probe-out && cp out/* repo/probe-out/
+          cd repo && git config user.name probe && git config user.email probe@users.noreply.github.com
+          git add probe-out && git commit -m "probe output [skip ci]" && git push
