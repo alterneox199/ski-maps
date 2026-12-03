@@ -1,0 +1,26 @@
+name: probe
+on:
+  push:
+    branches: [probe-scraper]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch resort pages
+        run: |
+          mkdir out
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          for u in \
+            "nak_open https://skinakiska.com/conditions/open-runs-report/" \
+            "nak_groom https://skinakiska.com/conditions/grooming-report/" \
+            "nak_snow https://skinakiska.com/conditions/snow-report/" \
+            "nak_refresh https://skinakiska.com/refresh/refresh.php" \
+            "nor_cond https://banffnorquay.com/conditions/" ; do
+            set -- $u
+            curl -sSL -A "$UA" -o out/$1.html -w "$1 %{http_code} %{size_download}\n" "$2" || echo "$1 failed"
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages
+          path: out
