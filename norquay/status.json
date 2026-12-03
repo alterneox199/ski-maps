@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-03T17:02:11Z",
+ "updatedAt": "2026-12-03T22:38:45Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Thursday, December 3.",
  "note": "We have 4 runs and 3 lifts open, with good coverage and excellent grooming. Rundle Carpet more than doubles our beginner terrain. Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
@@ -12,16 +12,16 @@
  },
  "snow": {
   "overnight": 0,
-  "h24": 1,
+  "h24": 0,
   "d7": 7,
   "baseLower": 30,
   "baseUpper": 35,
   "season": 40
  },
  "temps": {
-  "current": -2,
-  "high": -1,
-  "low": -4
+  "current": 0,
+  "high": -2,
+  "low": -8
  },
  "lifts": [
   {

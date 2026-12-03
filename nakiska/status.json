@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-03T22:36:20Z",
+ "updatedAt": "2026-12-03T22:38:44Z",
  "source": "skinakiska.com",
- "reportStamp": "DECEMBER 3, 2026 | 7:46am",
+ "reportStamp": "DECEMBER 3, 2026 | 2:46pm",
  "groomStamp": "DECEMBER 1, 2026 | 9:21 am",
  "counts": {
   "runsOpen": 9,
@@ -31,7 +31,7 @@
    "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Gold Chair",
@@ -39,7 +39,7 @@
    "schedule": "Open Daily",
    "open": "11:00 AM",
    "close": "4:00 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Silver Chair",
@@ -47,7 +47,7 @@
    "schedule": "Open Friday December 4",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Bronze Chair",
@@ -55,7 +55,7 @@
    "schedule": "Coming Soon",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Monster Magic Carpet",
@@ -63,7 +63,7 @@
    "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Ninja Magic Carpet",
@@ -71,7 +71,7 @@
    "schedule": "Open Daily",
    "open": "10:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   }
  ],
  "openRuns": [
