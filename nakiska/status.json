@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-04T15:32:00Z",
+ "updatedAt": "2026-12-04T17:40:51Z",
  "source": "skinakiska.com",
- "reportStamp": "DECEMBER 4, 2026 | 9:10am",
+ "reportStamp": "DECEMBER 4, 2026 | 9:49am",
  "groomStamp": "DECEMBER 1, 2026 | 9:21 am",
  "counts": {
   "runsOpen": 10,
@@ -28,7 +28,7 @@
   {
    "name": "Olympic Chair",
    "state": "open",
-   "schedule": "Open Daily",
+   "schedule": "Open Daily (Open Weekends 10:00 AM - 3:00 PM)",
    "open": "9:30 AM",
    "close": "4:30 PM",
    "live": true
@@ -44,7 +44,7 @@
   {
    "name": "Silver Chair",
    "state": "open",
-   "schedule": "Open Friday December 4",
+   "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:30 PM",
    "live": true
