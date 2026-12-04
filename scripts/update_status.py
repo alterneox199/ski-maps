@@ -146,11 +146,9 @@ def nak_run_tables(page, heading):
             ref_m = re.search(r"(?is)class='groomrunnum'>(.*?)</div>", row)
             ref = text_of(ref_m.group(1)).lstrip("#").strip() if ref_m else ""
             found.append({"ref": ref, "name": text_of(name_m.group(1))})
-        if found:
-            runs.extend(found)
-        elif title and title.lower() != "nakiska":
-            # an area listed on its own with no numbered runs, e.g. "Monster Glades"
-            runs.append({"ref": "", "name": title})
+        # A section title such as "Monster Glades" is only a header: the glade runs
+        # appear under it one by one as they open, so an empty section means none are open.
+        runs.extend(found)
     return runs
 
 
