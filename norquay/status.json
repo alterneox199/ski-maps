@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-03T22:38:45Z",
+ "updatedAt": "2026-12-04T09:09:10Z",
  "source": "banffnorquay.com",
- "reportStamp": "Conditions update for Thursday, December 3.",
- "note": "We have 4 runs and 3 lifts open, with good coverage and excellent grooming. Rundle Carpet more than doubles our beginner terrain. Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
+ "reportStamp": "Conditions update for Friday, December 4.",
+ "note": "Finish the week with some mountain time! Sunshine with cloudy periods and a high near −2°C are forecast today. We have 4 runs and 3 lifts open, with 7 cm of snow over the past week. Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
  "counts": {
   "runsOpen": 4,
   "runsTotal": 80,
@@ -19,8 +19,8 @@
   "season": 40
  },
  "temps": {
-  "current": 0,
-  "high": -2,
+  "current": -1,
+  "high": -1,
   "low": -8
  },
  "lifts": [

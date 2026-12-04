@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-03T22:38:44Z",
+ "updatedAt": "2026-12-04T09:09:10Z",
  "source": "skinakiska.com",
- "reportStamp": "DECEMBER 3, 2026 | 2:46pm",
+ "reportStamp": "DECEMBER 3, 2026 | 9:10pm",
  "groomStamp": "DECEMBER 1, 2026 | 9:21 am",
  "counts": {
   "runsOpen": 9,
@@ -14,7 +14,7 @@
  "snow": {
   "overnight": 0,
   "h24": 0,
-  "h48": 1,
+  "h48": 0,
   "d7": 5,
   "season": 53
  },
@@ -43,7 +43,7 @@
   },
   {
    "name": "Silver Chair",
-   "state": "closed",
+   "state": "open",
    "schedule": "Open Friday December 4",
    "open": "9:30 AM",
    "close": "4:30 PM",
@@ -67,7 +67,7 @@
   },
   {
    "name": "Ninja Magic Carpet",
-   "state": "open",
+   "state": "closed",
    "schedule": "Open Daily",
    "open": "10:30 AM",
    "close": "4:30 PM",
