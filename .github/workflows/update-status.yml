@@ -9,6 +9,11 @@ on:
     - cron: "7,37 11-23 * * *"
     - cron: "7 0 * * *"
   workflow_dispatch:
+    inputs:
+      repeat_after_minutes:
+        description: "Update again this many minutes later (0 = just once)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -20,25 +25,27 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Read the resort websites
-        run: python3 scripts/update_status.py
-      - name: Publish any changes
+      - name: First update
         run: |
-          git add nakiska/status.json norquay/status.json
-          if git diff --cached --quiet; then
-            echo "Nothing new."
-            exit 0
-          fi
-          git -c user.name="ski-status-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Update ski status"
-          for i in 1 2 3; do
-            git push && exit 0
-            git pull --rebase -X theirs origin main || git rebase --abort
-          done
-          exit 1
+          python3 scripts/update_status.py
+          bash scripts/publish.sh
+      # The hourly Claude task asks for a second pass 30 minutes later, so the
+      # maps refresh every half hour while the hills are open. (GitHub's own
+      # schedule above is kept as a backup, but GitHub often runs it hours late.)
+      - name: Wait before the second update
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_after_minutes != '0' && inputs.repeat_after_minutes != '' }}
+        env:
+          MINUTES: ${{ inputs.repeat_after_minutes }}
+        run: sleep $(( MINUTES * 60 ))
+      - name: Second update
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_after_minutes != '0' && inputs.repeat_after_minutes != '' }}
+        run: |
+          git pull --rebase -X theirs origin main || git rebase --abort
+          python3 scripts/update_status.py
+          bash scripts/publish.sh
