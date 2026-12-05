@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-05T15:40:49Z",
+ "updatedAt": "2026-12-05T17:40:50Z",
  "source": "skinakiska.com",
  "reportStamp": "DECEMBER 5, 2026 | 4:43am",
  "groomStamp": "DECEMBER 1, 2026 | 9:21 am",
@@ -8,7 +8,7 @@
   "runsTotal": 79,
   "runsGroomed": 8,
   "groomTotal": 70,
-  "liftsOpen": 3,
+  "liftsOpen": 5,
   "liftsTotal": 6
  },
  "snow": {
@@ -27,7 +27,7 @@
  "lifts": [
   {
    "name": "Olympic Chair",
-   "state": "closed",
+   "state": "open",
    "schedule": "Open Weekends",
    "open": "10:00 AM",
    "close": "3:00 PM",
@@ -67,7 +67,7 @@
   },
   {
    "name": "Ninja Magic Carpet",
-   "state": "closed",
+   "state": "open",
    "schedule": "Open Daily",
    "open": "10:30 AM",
    "close": "4:30 PM",
