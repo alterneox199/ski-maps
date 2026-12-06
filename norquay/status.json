@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-06T20:05:58Z",
+ "updatedAt": "2026-12-06T22:36:11Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Sunday, December 6.",
  "note": "Lifts run",
@@ -20,8 +20,8 @@
  },
  "temps": {
   "current": -1,
-  "high": -3,
-  "low": -9
+  "high": -4,
+  "low": -7
  },
  "lifts": [
   {
