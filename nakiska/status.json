@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-06T15:06:05Z",
+ "updatedAt": "2026-12-06T15:36:09Z",
  "source": "skinakiska.com",
  "reportStamp": "DECEMBER 6, 2026 | 4:40am",
- "groomStamp": "DECEMBER 1, 2026 | 9:21 am",
+ "groomStamp": "DECEMBER 6, 2026 | 9:33 am",
  "counts": {
   "runsOpen": 10,
   "runsTotal": 79,
-  "runsGroomed": 8,
+  "runsGroomed": 9,
   "groomTotal": 70,
   "liftsOpen": 3,
   "liftsTotal": 6
@@ -136,6 +136,10 @@
   {
    "ref": "4",
    "name": "Lower Homesteader"
+  },
+  {
+   "ref": "5",
+   "name": "Grand Trunk"
   },
   {
    "ref": "17",
