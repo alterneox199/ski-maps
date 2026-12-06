@@ -317,7 +317,7 @@ function indexStatus(){
 
 // ---------- map ----------
 const svg=$('map');
-let vb={x:0,y:0,w:1,h:1}, mtnClip=null, forestG=null, ground=null, skyGrad=null, mtnGrad=null, RTOP=null, world=null, skyG=null, gLbl=null, outline=null;
+let vb={x:0,y:0,w:1,h:1}, OUT=null, skyRect=null, mtnClip=null, forestG=null, ground=null, skyGrad=null, mtnGrad=null, RTOP=null, world=null, skyG=null, gLbl=null, outline=null;
 const LBLS=[], TERMS=[], C=CP;
 let me=null,meG=null,meAcc=null,meDot=null,mePulse=null,watchId=null,follow=false;
 const Z0=DEM.min, ZX=0.8; // vertical exaggeration in the 3D view
@@ -329,7 +329,7 @@ const box=()=>{const r=svg.getBoundingClientRect();return{w:Math.max(r.width,200
 const ASP=()=>{const b=box();return b.h/b.w};
 function contentBox(){const q=all.map(fwd);return{x:Math.min(...q.map(p=>p[0])),X:Math.max(...q.map(p=>p[0])),y:Math.min(...q.map(p=>p[1])),Y:Math.max(...q.map(p=>p[1]))}}
 const SPAN=(()=>{const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);return Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))})();
-function setVB(){vb.h=vb.w*ASP();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const s=vb.w/box().w;
+function setVB(){vb.h=vb.w*ASP();svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);fitBackdrop();const s=vb.w/box().w;
   svg.style.setProperty('--fs',(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fsp'))*s).toFixed(2)+'px');placeLabels()}
 function clampVB(){vb.w=Math.min(SPAN*2.2,Math.max(SPAN/14,vb.w));vb.h=vb.w*ASP();const b=contentBox();
   vb.x=Math.min(b.X-vb.w*0.25,Math.max(b.x-vb.w*0.75,vb.x));vb.y=Math.min(b.Y-vb.h*0.25,Math.max(b.y-vb.h*0.75-200,vb.y));setVB()}
@@ -366,7 +366,7 @@ function drawStatic(){
   el('stop',{offset:0,style:'stop-color:var(--mtntop)'},mtnGrad);el('stop',{offset:1,style:'stop-color:var(--forest)'},mtnGrad);
   ground=el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'var(--forest)'},svg);
   skyG=el('g',{},svg);
-  el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'url(#skyg)'},skyG);
+  skyRect=el('rect',{x:CP[0]-E,y:CP[1]-E,width:2*E,height:2*E,fill:'url(#skyg)'},skyG);
   outline=el('path',{fill:'url(#mtng)',stroke:'var(--ridge)','stroke-width':'1.5px','vector-effect':'non-scaling-stroke','stroke-linejoin':'round'},skyG);
   world=el('g',{},svg);
   mtnClip=el('path',{},el('clipPath',{id:'mtnclip'},defs));
@@ -406,15 +406,25 @@ function drawStatic(){
   const tB=el('text',{class:'lbl area','text-anchor':'middle'},gLbl);tB.textContent='Base area';LBLS.push({el:tB,a:base,b:base,dy:30,pri:()=>7});
 }
 // top edge of the terrain as seen from the current angle: gray below, sky above
+// Sky, ground and mountain are sized to the visible area plus a margin and re-fitted on every zoom or pan.
+// (Shapes tens of kilometres wide get partly dropped by phone browsers when zoomed in.)
+function fitBackdrop(){if(!ground)return;const m=Math.max(vb.w,vb.h)*0.75,L=vb.x-m,Rr=vb.x+vb.w+m,T=vb.y-m,B=vb.y+vb.h+m;
+  for(const r of [ground,skyRect]){r.setAttribute('x',L.toFixed(0));r.setAttribute('y',T.toFixed(0));r.setAttribute('width',(Rr-L).toFixed(0));r.setAttribute('height',(B-T).toFixed(0))}
+  if(!OUT||TILT>=1)return;const {x0,x1,hz,sm,N}=OUT,X=b=>x0+(x1-x0)*b/(N-1),bot=Math.max(B,hz+10);
+  let i0=N,i1=-1;for(let b=0;b<N;b++){const x=X(b);if(x>=L&&x<=Rr){if(b<i0)i0=b;if(b>i1)i1=b}}
+  let d;
+  if(i1<0)d=`M${L.toFixed(0)} ${hz.toFixed(1)}L${Rr.toFixed(0)} ${hz.toFixed(1)}`;
+  else{i0=Math.max(0,i0-1);i1=Math.min(N-1,i1+1);const lx=Math.min(L,X(i0)),rx=Math.max(Rr,X(i1));
+    d=`M${lx.toFixed(0)} ${hz.toFixed(1)}`;for(let b=i0;b<=i1;b++)d+=`L${X(b).toFixed(1)} ${sm[b].toFixed(1)}`;d+=`L${rx.toFixed(0)} ${hz.toFixed(1)}`;
+    d+=`L${rx.toFixed(0)} ${bot.toFixed(0)}L${lx.toFixed(0)} ${bot.toFixed(0)}Z`;outline.setAttribute('d',d);mtnClip.setAttribute('d',d);return}
+  d+=`L${Rr.toFixed(0)} ${bot.toFixed(0)}L${L.toFixed(0)} ${bot.toFixed(0)}Z`;outline.setAttribute('d',d);mtnClip.setAttribute('d',d)}
 function drawOutline(){if(!outline||!skyG)return;if(TILT>=1){skyG.style.display='none';ground.style.display='';RTOP=null;forestG.removeAttribute('clip-path');return}skyG.style.display='';ground.style.display='none';
   const Q=GRID.map(fwd);let x0=Infinity,x1=-Infinity;for(const q of Q){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0]}
   const N=220,top=new Array(N).fill(Infinity);for(const q of Q){const b=Math.round((q[0]-x0)/(x1-x0)*(N-1));if(q[1]<top[b])top[b]=q[1]}
   for(let b=0;b<N;b++)if(!isFinite(top[b]))top[b]=top[b-1]??top.find(isFinite);
   const by=fwd(withZ([BASE[0],BASE[1]]))[1],rt=Math.min(...top),hz=rt+0.62*(by-rt);
   const cl=top.map(v=>Math.min(v,hz)),sm=cl.map((v,b)=>{let s=0,w=0;for(let k=-2;k<=2;k++){const u=cl[Math.max(0,Math.min(N-1,b+k))],ww=3-Math.abs(k);s+=u*ww;w+=ww}return s/w}),E=40000;
-  RTOP=Math.min(...sm);
-  let d=`M${(x0-E).toFixed(0)} ${hz.toFixed(1)}`;for(let b=0;b<N;b++)d+=`L${(x0+(x1-x0)*b/(N-1)).toFixed(1)} ${sm[b].toFixed(1)}`;
-  d+=`L${(x1+E).toFixed(0)} ${hz.toFixed(1)}L${(x1+E).toFixed(0)} ${(by+E).toFixed(0)}L${(x0-E).toFixed(0)} ${(by+E).toFixed(0)}Z`;outline.setAttribute('d',d);mtnClip.setAttribute('d',d);forestG.setAttribute('clip-path','url(#mtnclip)');
+  RTOP=Math.min(...sm);OUT={x0,x1,hz,by,sm,N};fitBackdrop();forestG.setAttribute('clip-path','url(#mtnclip)');
   const span=Math.max(1,by-RTOP);
   mtnGrad.setAttribute('y1',RTOP.toFixed(1));mtnGrad.setAttribute('y2',(RTOP+span*0.9).toFixed(1));
   skyGrad.setAttribute('y1',hz.toFixed(1));skyGrad.setAttribute('y2',(RTOP-span*0.55).toFixed(1))}
