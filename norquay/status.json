@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T07:47:51Z",
+ "updatedAt": "2026-12-07T12:01:25Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Monday, December 7.",
  "note": "Lifts run 9:30 a.m.–4:30 p.m. Rundle Carpet opens at 10:30 a.m.",
@@ -19,9 +19,9 @@
   "season": 40
  },
  "temps": {
-  "current": -3,
-  "high": -2,
-  "low": -6
+  "current": -4,
+  "high": -4,
+  "low": -7
  },
  "lifts": [
   {
