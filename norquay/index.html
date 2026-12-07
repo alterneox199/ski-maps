@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,.row:focus-visible,.lift:focus-visible{
 .card h3{margin:0 44px 2px 0;font-size:20px;line-height:1.2;display:flex;gap:8px;align-items:center}
 .card .st{font-weight:800;font-size:16px}
 .card .st.open{color:light-dark(#0f7a3d,#5fd393)}.card .st.closed{color:var(--mute)}
-.card p{margin:2px 0;font-size:14px;color:var(--mute)}
+.card p{margin:2px 0;font-size:14px;color:var(--mute)}.card p.m{color:var(--ink,inherit);font-weight:600}
 .card .x{position:absolute;top:2px;right:2px;border:0;background:none;width:44px;height:44px;font-size:24px;cursor:pointer;color:var(--mute)}
 .lift{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;align-items:center}
 .lift:first-of-type{border-top:0}
@@ -509,6 +509,21 @@ function setView(v){document.body.dataset.view=v;for(const [id,k] of [['tbMap','
 $('tbMap').onclick=()=>setView('map');$('tbRuns').onclick=()=>setView('runs');$('tbLifts').onclick=()=>setView('lifts');
 
 // ---------- selection card ----------
+// Length, vertical and pitch from the run's OpenStreetMap line and the elevation grid (map units are metres).
+function lineStats(lines){let len=0,hor=0,zmin=Infinity,zmax=-Infinity,steep=0;
+  for(const pts of lines){if(pts.length<2)continue;const sm=[];
+    for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/10));
+      for(let k=i===1?0:1;k<=n;k++){const t=k/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];q[2]=zAt(q);sm.push(q)}}
+    const cum=[0];for(let i=1;i<sm.length;i++){const dh=Math.hypot(sm[i][0]-sm[i-1][0],sm[i][1]-sm[i-1][1]);cum.push(cum[i-1]+dh);hor+=dh;len+=Math.hypot(dh,sm[i][2]-sm[i-1][2])}
+    for(const q of sm){if(q[2]<zmin)zmin=q[2];if(q[2]>zmax)zmax=q[2]}
+    // steepest stretch about 100 m long, to smooth out noise in the elevation data
+    let k=0;for(let i=0;i<sm.length;i++){while(k<sm.length-1&&cum[k]-cum[i]<100)k++;const d=cum[k]-cum[i];if(d>=60){const a=Math.atan(Math.abs(sm[k][2]-sm[i][2])/d)*180/Math.PI;if(a>steep)steep=a}}}
+  return {len,hor,vert:zmax-zmin,avg:hor>0?Math.atan((zmax-zmin)/hor)*180/Math.PI:0,steep}}
+const fmtLen=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+function runStatsText(r){const s=lineStats(r.segs.map(g=>g.pts));if(s.len<30)return'';
+  return `≈ ${fmtLen(s.len)} long · ${Math.round(s.vert/5)*5} m vertical · ${Math.round(s.avg)}° average pitch`}
+function liftStatsText(l){if(!l.pts||l.pts.length<2)return'';const a=l.pts[0],b=l.pts[l.pts.length-1],za=zAt(a),zb=zAt(b),dh=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  return `≈ ${fmtLen(Math.hypot(dh,zb-za))} long · ${Math.round(Math.abs(zb-za)/5)*5} m vertical rise`}
 function select(kind,id,focus){
   const card=$('card');
 
@@ -523,6 +538,7 @@ function select(kind,id,focus){
     const st=card.querySelector('.st');st.textContent=isOpen?(gr?'Open · groomed':'Open'):'Closed today';st.classList.add(isOpen?'open':'closed');
     card.querySelector('.a').textContent=r?[DNAME[r.d],GRP[r.area]||'',r.segs.some(s=>s.glade)?'gladed':''].filter(Boolean).join(' · '):'';
     card.querySelector('.b').textContent=r&&!r.segs.length?'Not drawn on this map yet — status only.':r&&r.approx?'Line position is approximate.':!r?'Listed open by Norquay; not on this map.':'';
+    if(r&&r.segs.length){const t=runStatsText(r);if(t){const e=document.createElement('p');e.className='m';e.textContent=t;card.querySelector('.b').before(e)}}
     if(r&&focus){setView('map');focusPts(r.segs.flatMap(s=>s.pts))}
   }else{
     const l=lifts.find(x=>x.name===id); if(!l)return; selected=null;
@@ -531,6 +547,7 @@ function select(kind,id,focus){
     card.querySelector('h3 span').textContent=l.name;
     const s=card.querySelector('.st');s.textContent=st.txt;s.classList.add(st.k==='run'?'open':'closed');
     card.querySelector('.b').textContent=st.l?[st.l.schedule,st.l.open&&st.l.close?st.l.open+' – '+st.l.close:''].filter(Boolean).join(' · '):'';
+    {const t=liftStatsText(l);if(t){const e=document.createElement('p');e.className='m';e.textContent=t;card.querySelector('.b').after(e)}}
     if(focus){setView('map');focusPts(l.pts)}
   }
   card.hidden=false;card.querySelector('.x').onclick=()=>{card.hidden=true;selected=null;paint()};
