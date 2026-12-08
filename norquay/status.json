@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-08T13:06:11Z",
+ "updatedAt": "2026-12-08T15:06:03Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Tuesday, December 8.",
  "note": "Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
  "counts": {
-  "runsOpen": 8,
+  "runsOpen": 10,
   "runsTotal": 80,
   "runsGroomed": 8,
   "liftsOpen": 4,
@@ -76,11 +76,19 @@
  ],
  "openRuns": [
   {
+   "name": "Shooting star",
+   "lift": "Spirit Chair"
+  },
+  {
    "name": "Spirit traverse",
    "lift": "Spirit Chair"
   },
   {
    "name": "Robs Run",
+   "lift": "Spirit Chair"
+  },
+  {
+   "name": "Cascade Connector",
    "lift": "Spirit Chair"
   },
   {
