@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T20:05:44Z",
+ "updatedAt": "2026-12-09T21:35:51Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Wednesday, December 9.",
  "note": "A little fresh for your Wednesday. Another 1 cm overnight, and 5 cm in the past 24 hours has given Banff’s backyard a little refresh. 10 runs and 4 lifts are open today. Lifts run 9:30 a.m. to 4:30 p.m. Rundle Carpet opens at 10:30 a.m.",
@@ -12,8 +12,8 @@
  },
  "snow": {
   "overnight": 1,
-  "h24": 4,
-  "d7": 5,
+  "h24": 1,
+  "d7": 4,
   "baseLower": 30,
   "baseUpper": 35,
   "season": 45
