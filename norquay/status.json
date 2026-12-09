@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-09T11:02:04Z",
+ "updatedAt": "2026-12-09T13:05:49Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Wednesday, December 9.",
- "note": "Lifts run 9:30 a.m.–4:30 p.m.; Rundle Carpet opens at 10:30 a.m.",
+ "note": "A little fresh for your Wednesday. Another 1 cm overnight, and 5 cm in the past 24 hours has given Banff’s backyard a little refresh. 10 runs and 4 lifts are open today. Lifts run 9:30 a.m. to 4:30 p.m. Rundle Carpet opens at 10:30 a.m.",
  "counts": {
   "runsOpen": 10,
   "runsTotal": 80,
@@ -11,15 +11,15 @@
   "liftsTotal": 6
  },
  "snow": {
-  "overnight": 0,
-  "h24": 3,
-  "d7": 4,
+  "overnight": 1,
+  "h24": 4,
+  "d7": 5,
   "baseLower": 30,
   "baseUpper": 35,
-  "season": 44
+  "season": 45
  },
  "temps": {
-  "current": -3,
+  "current": -4,
   "high": -3,
   "low": -3
  },
