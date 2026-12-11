@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-11T14:36:07Z",
+ "updatedAt": "2026-12-11T15:35:57Z",
  "source": "skinakiska.com",
  "reportStamp": "DECEMBER 11, 2026 | 8:09am",
- "groomStamp": "DECEMBER 9, 2026 | 9:07 am",
+ "groomStamp": "DECEMBER 11, 2026 | 9:25 am",
  "counts": {
-  "runsOpen": 10,
+  "runsOpen": 12,
   "runsTotal": 79,
-  "runsGroomed": 9,
+  "runsGroomed": 10,
   "groomTotal": 70,
   "liftsOpen": 3,
   "liftsTotal": 6
@@ -108,12 +108,20 @@
    "name": "Walking Buffalo"
   },
   {
+   "ref": "29",
+   "name": "Big Bear"
+  },
+  {
    "ref": "35",
    "name": "Middle Mapmaker"
   },
   {
    "ref": "44",
    "name": "Lower Mapmaker"
+  },
+  {
+   "ref": "29",
+   "name": "little bear"
   }
  ],
  "groomedRuns": [
@@ -146,12 +154,16 @@
    "name": "Upper Mapmaker"
   },
   {
+   "ref": "29",
+   "name": "Big Bear"
+  },
+  {
    "ref": "35",
    "name": "Middle Mapmaker"
   },
   {
-   "ref": "44",
-   "name": "Lower Mapmaker"
+   "ref": "29",
+   "name": "little bear"
   }
  ],
  "parks": {
