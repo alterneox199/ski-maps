@@ -92,7 +92,7 @@ button:focus-visible,input:focus-visible,.row:focus-visible,.lift:focus-visible{
 .lift .n{font-weight:800;font-size:17px}
 .lift .s{font-size:14px;color:var(--mute);grid-column:1/3}
 .pill{font-size:13px;font-weight:800;border-radius:99px;padding:4px 11px;white-space:nowrap}
-.k-run{background:var(--red);color:#fff}.k-later,.k-done{background:#d6282826;color:light-dark(#9b1c1c,#ff9b9b)}.k-closed,.k-unknown{background:var(--line);color:var(--mute)}
+.k-run{background:var(--red);color:#fff}.k-later,.k-done{background:#d6282826;color:light-dark(#9b1c1c,#ff9b9b)}.k-hold{background:#e39b0033;color:light-dark(#7a4d00,#ffc966)}.k-closed,.k-unknown{background:var(--line);color:var(--mute)}
 .seg{display:flex;gap:6px;margin-bottom:8px}
 .seg button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:none;cursor:pointer;font-size:15px;font-weight:800}
 .seg button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
@@ -127,7 +127,7 @@ footer a{color:inherit}
 .sel .trail{stroke-width:calc(var(--lw) + 3px)}
 .sel .trail.closed{stroke:var(--amber);stroke-dasharray:none;opacity:1;display:inline}
 .cable{fill:none;stroke-width:3.5px;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.cable.on{stroke:var(--red)}.cable.idle{stroke:#ff8a8a}.cable.off{stroke:var(--closed);stroke-width:2.5px;stroke-dasharray:7 6}
+.cable.on{stroke:var(--red)}.cable.hold{stroke:#e39b00;stroke-width:3px;stroke-dasharray:7 6}.cable.idle{stroke:#ff8a8a}.cable.off{stroke:var(--closed);stroke-width:2.5px;stroke-dasharray:7 6}
 .chairs{fill:none;stroke:light-dark(#4a0000,#ffffff);stroke-width:5.5px;stroke-linecap:round;stroke-dasharray:.1 34;vector-effect:non-scaling-stroke;animation:ride 3.2s linear infinite}
 @keyframes ride{to{stroke-dashoffset:-34.1}}
 @media(prefers-reduced-motion:reduce){.chairs{animation:none}}
@@ -183,8 +183,8 @@ footer a{color:inherit}
       <span><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" fill="var(--blue)"/></svg>Intermediate</span>
       <span><svg width="16" height="16"><path d="M8 0 16 8 8 16 0 8Z" fill="var(--black)" stroke="#fff"/></svg>Advanced</span>
       <span><svg width="24" height="16"><path d="M6 1 12 8 6 15 0 8Z M18 1 24 8 18 15 12 8Z" fill="var(--black)" stroke="#fff"/></svg>Expert</span>
-      <span><i class="sw" style="background:var(--red)"></i>Lift running</span><span><i class="sw" style="background:#ff8a8a"></i>Lift open later / done</span>
-      <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--closed) 0 6px,transparent 6px 10px)"></i>Lift closed</span>
+      <span><i class="sw" style="background:var(--red)"></i>Lift open</span><span><i class="sw" style="background:#ff8a8a"></i>Lift open later / done</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--closed) 0 6px,transparent 6px 10px)"></i>Lift closed</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#e39b00 0 6px,transparent 6px 10px)"></i>Lift on hold</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,#fff 0 2px,var(--blue) 2px 6px)"></i>Groomed</span>
       <span><i class="sw" style="background:var(--trailbg)"></i>Closed run</span>
       <span><svg width="16" height="16" viewBox="-12 -12 24 24"><path d="M0 -11 11 -1 8 -1 8 10 -8 10 -8 -1 -11 -1Z" class="lodge"/></svg>Lodge</span>
@@ -293,12 +293,13 @@ function liftState(name){
   if(!l) return {k:'unknown',txt:S?'Not in report':'No report yet',l:null};
   if(String(l.state).toLowerCase()!=='open') return {k:'closed',txt:l.schedule||'Closed',l};
   if(!reportIsToday()) return {k:'unknown',txt:'Open in last report',l};
+  if(l.hold) return {k:'hold',txt:'On hold',l};
   const n=today().min,o=clock(l.open),c=clock(l.close);
   if(o!=null&&n<o) return {k:'later',txt:'Opens '+l.open,l};
   if(c!=null&&n>=c) return {k:'done',txt:'Closed for the day',l};
-  return {k:'run',txt:c!=null?'Running until '+l.close:'Running',l};
+  return {k:'run',txt:c!=null?'Open until '+l.close:'Open',l};
 }
-const pillTxt={run:'Running',later:'Open today',done:'Done today',closed:'Closed',unknown:'—'};
+const pillTxt={hold:'On hold',run:'Open',later:'Open today',done:'Done today',closed:'Closed',unknown:'—'};
 let openSet=new Set(), groomSet=new Set(), extraOpen=[], gladesOpen=false, gladesN=0, gladesAll=false;
 function indexStatus(){
   openSet=new Set();groomSet=new Set();extraOpen=[];gladesOpen=false;
@@ -449,7 +450,7 @@ function paint(){
   }
   for(const l of lifts){
     const st=l.type==='platter'?{k:'closed'}:liftState(l.name);
-    l.cable.setAttribute('class','cable '+(st.k==='run'?'on':st.k==='later'||st.k==='done'?'idle':'off'));
+    l.cable.setAttribute('class','cable '+(st.k==='hold'?'hold':st.k==='run'?'on':st.k==='later'||st.k==='done'?'idle':'off'));
     l.chairs.style.display=st.k==='run'?'':'none';
     l.lbl.style.display=l.type==='platter'&&!showAll?'none':'';
   }
@@ -557,6 +558,10 @@ function select(kind,id,focus){
     const s=card.querySelector('.st');s.textContent=st.txt;s.classList.add(st.k==='run'?'open':'closed');
     card.querySelector('.b').textContent=st.l?[st.l.schedule,st.l.open&&st.l.close?st.l.open+' – '+st.l.close:''].filter(Boolean).join(' · '):'';
     {const t=liftStatsText(l);if(t){const e=document.createElement('p');e.className='m';e.textContent=t;card.querySelector('.b').after(e)}}
+    {const add=(t,c)=>{const e=document.createElement('p');if(c)e.className=c;e.textContent=t;card.appendChild(e)};
+      if(st.l&&st.l.hold&&st.l.holdNote)add('Nakiska says: “'+st.l.holdNote+'”','m');
+      const u=S&&S.updatedAt?new Date(S.updatedAt):null;
+      if(u&&!isNaN(u))add('Checked with Nakiska at '+u.toLocaleTimeString('en-CA',{timeZone:'America/Edmonton',hour:'numeric',minute:'2-digit'}).replace(/\.$/,'')+'. Holds for avalanche control or wind aren’t always posted, so check the lift board too.')}
     if(focus){setView('map');focusPts(l.pts)}
   }
   card.hidden=false;card.querySelector('.x').onclick=()=>{card.hidden=true;selected=null;paint()};
@@ -569,13 +574,13 @@ function renderPanel(){
   const c=(S&&S.counts)||{}, upd=S&&S.updatedAt?new Date(S.updatedAt):null, ok=upd&&!isNaN(upd);
   $('stamp').innerHTML=S?`Updated <b>${esc(ok?upd.toLocaleString('en-CA',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—')}</b>`:esc(statusMsg);
   const sn=(S&&S.snow)||{}, tp=(S&&S.temps)||{}, running=LIFTORDER.filter(n=>liftState(n).k==='run').length, nOpen=openCount();
-  const chips=S?[[`${running}/6`,'lifts running'],[`${nOpen}`,'runs open'],[`${c.runsGroomed??groomSet.size}`,'groomed'],[`${sn.h24??'–'} cm`,'new 24 h'],[`${sn.season??'–'} cm`,'season'],[`${tp.upperHigh??'–'}°/${tp.upperLow??'–'}°`,'upper mtn']]:[];
+  const chips=S?[[`${running}/6`,'lifts open'],[`${nOpen}`,'runs open'],[`${c.runsGroomed??groomSet.size}`,'groomed'],[`${sn.h24??'–'} cm`,'new 24 h'],[`${sn.season??'–'} cm`,'season'],[`${tp.upperHigh??'–'}°/${tp.upperLow??'–'}°`,'upper mtn']]:[];
   $('chips').innerHTML=chips.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
-  $('warn').textContent=S&&ok&&!reportIsToday()?`Showing the last report (${upd.toLocaleDateString('en-CA',{timeZone:'America/Edmonton',weekday:'long',month:'long',day:'numeric'})}). Today's comes in early morning.`:'';
-  $('tbRunsN').textContent=S?nOpen+' open':'';$('tbLiftsN').textContent=S?running+' on':'';
+  $('warn').textContent=[S&&ok&&!reportIsToday()?`Showing the last report (${upd.toLocaleDateString('en-CA',{timeZone:'America/Edmonton',weekday:'long',month:'long',day:'numeric'})}). Today's comes in early morning.`:'',S&&S.alert?'Nakiska alert: '+S.alert:''].filter(Boolean).join(' ');
+  $('tbRunsN').textContent=S?nOpen+' open':'';$('tbLiftsN').textContent=S?running+' open':'';
   $('lifts').innerHTML=LIFTORDER.map(n=>{const st=liftState(n);const parts=[st.txt];if(st.l){if(st.l.schedule&&st.l.schedule!==st.txt)parts.push(st.l.schedule);if(st.l.open&&st.l.close)parts.push(st.l.open+'–'+st.l.close)}
     return `<div class="lift" role="button" tabindex="0" data-n="${esc(n)}"><span class="n">${esc(n)}</span><span class="pill k-${st.k}">${pillTxt[st.k]}</span><span class="s">${esc(parts.join(' · '))}</span></div>`}).join('');
-  $('liftcount').textContent=S?`${running} running now`:'';
+  $('liftcount').textContent=S?`${running} open now`:'';
   renderRuns();
 }
 const openCount=()=>openSet.size+extraOpen.length;

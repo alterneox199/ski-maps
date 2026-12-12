@@ -226,6 +226,9 @@ def build_nakiska(prev, problems):
     groom_stamp = part(prev, "groomStamp", lambda: nak_groom_stamp(pages["groom"]), problems)
     sched = part({}, "schedule", lambda: nak_schedule(pages["snow"]), problems) or {}
     prev_lifts = {l.get("name"): l for l in prev.get("lifts") or []}
+    alert = part({}, "alert", lambda: nak_alert(pages["snow"]), problems) or ""
+    comments = part({}, "comments", lambda: nak_comments(pages["snow"]), problems) or []
+    holds = find_holds([alert] + comments, NAK_HOLD_ALIASES)
 
     lifts = []
     for name in NAK_LIFTS:
@@ -247,13 +250,17 @@ def build_nakiska(prev, problems):
                 state = "open" if schedule_open(row["schedule"], today) else "closed"
             else:
                 state = old.get("state", "closed")
-        lifts.append({"name": name, "state": state, "schedule": row.get("schedule", ""),
-                      "open": row.get("open", ""), "close": row.get("close", ""), "live": is_live})
+        lift = {"name": name, "state": state, "schedule": row.get("schedule", ""),
+                "open": row.get("open", ""), "close": row.get("close", ""), "live": is_live}
+        if state == "open" and name in holds:
+            lift["hold"], lift["holdNote"] = True, holds[name]
+        lifts.append(lift)
 
     lifts_open = sum(1 for l in lifts if l["state"] == "open")
     return {
         "updatedAt": None,
         "source": "skinakiska.com",
+        "alert": alert,
         "reportStamp": live.get("snowReportTH_SnowreportTodaySaveDate") or prev.get("reportStamp", ""),
         "groomStamp": groom_stamp or "",
         "counts": {
@@ -287,6 +294,78 @@ def build_nakiska(prev, problems):
     }
 
 
+# ------------------------------------------------------------------ holds
+# Lift holds (avalanche control, wind) are not reflected in the resorts' live lift flags.
+# When a resort's alert box or daily update names a lift together with hold words,
+# that lift is marked "hold" with the sentence that said so.
+HOLD_WORDS = re.compile(r"\b(on hold|holds?|delay(?:ed|s)?|avalanche control|wind(?:y)? hold|standby|"
+                        r"until further notice|not (?:yet )?(?:be )?(?:open|opening|operating|running|spinning)|"
+                        r"closed (?:today|for now|this morning|this afternoon|due))\b", re.I)
+REOPEN_WORDS = re.compile(r"\b(re-?open(?:ed|s|ing)?|now open|is open|are open|back (?:open|up|running|in operation)|"
+                          r"has opened|have opened|resumed)\b", re.I)
+
+
+def find_holds(texts, aliases):
+    """aliases: {lift name: regex}. Returns {lift name: sentence}."""
+    holds = {}
+    for t in texts:
+        for sent in re.split(r"(?<=[.!?])\s+|\n+", t or ""):
+            sent = sent.strip()
+            if not sent or not HOLD_WORDS.search(sent) or REOPEN_WORDS.search(sent):
+                continue
+            for name, pat in aliases.items():
+                if re.search(pat, sent, re.I) and name not in holds:
+                    holds[name] = sent[:240]
+    return holds
+
+
+NAK_HOLD_ALIASES = {
+    "Gold Chair": r"\bgold (?:chair|express|lift)\b|\bupper (?:mountain|mtn|slopes?)\b|\balpine\b",
+    "Silver Chair": r"\bsilver (?:chair|lift)\b",
+    "Olympic Chair": r"\bolympic (?:chair|lift)\b",
+    "Bronze Chair": r"\bbronze (?:chair|lift)\b",
+    "Monster Magic Carpet": r"\bmonster (?:magic )?carpet\b",
+    "Ninja Magic Carpet": r"\bninja (?:magic )?carpet\b",
+}
+NOR_HOLD_ALIASES = {
+    "North American Chair": r"\bnorth american (?:chair|lift)\b",
+    "Spirit Chair": r"\bspirit (?:chair|lift)\b",
+    "Cascade Chair": r"\bcascade (?:chair|lift)\b",
+    "Mystic Chair": r"\bmystic (?:chair|express|lift)\b",
+    "Sundance Carpet": r"\bsundance carpet\b",
+    "Rundle Carpet": r"\brundle carpet\b",
+}
+
+
+def nak_alert(page):
+    """Text of the site-wide 'Notification Alert' box, '' when empty."""
+    i = page.find("Notification Alert")
+    if i < 0:
+        return ""
+    j = page.find("</table>", i)
+    seg = page[i:j if j > 0 else i + 4000]
+    lines = [l for l in to_lines(seg)[1:] if l not in ("×", "x")]
+    return " ".join(lines)[:500]
+
+
+def nak_comments(page):
+    """Paragraphs under 'SNOW REPORT COMMENTS & UPDATES' (stops before the Instagram feed / forecast)."""
+    i = page.find("COMMENTS &amp; UPDATES")
+    if i < 0:
+        i = page.find("COMMENTS & UPDATES")
+    if i < 0:
+        return []
+    low = page.lower()
+    ends = [k for k in (low.find("instagram", i), page.find("SNOW FORECAST", i)) if k > 0]
+    end = min(ends) if ends else i + 20000
+    lt = page.rfind("<", i, end)  # don't cut a tag in half
+    seg = page[i:lt if lt > i else end]
+    lines = to_lines(seg)[1:]
+    if lines and re.match(r"[A-Z]+ \d{1,2}, \d{4}", lines[0]):
+        lines = lines[1:]
+    return lines[:30]
+
+
 # ------------------------------------------------------------------ Norquay
 NOR_LIFTS = ["North American Chair", "Spirit Chair", "Cascade Chair", "Mystic Chair",
              "Sundance Carpet", "Rundle Carpet", "Tube Park"]
@@ -313,6 +392,7 @@ def build_norquay(prev, problems):
         return L[i + 1:j]
 
     paras = part({}, "daily", daily_paras, problems) or []
+    nor_holds = find_holds(paras, NOR_HOLD_ALIASES)
 
     def note():
         keep = [p for p in paras if re.search(r"\b\d+ runs?\b.*\blifts?\b.*\bopen\b", p, re.I)
@@ -399,7 +479,10 @@ def build_norquay(prev, problems):
             o, c = hours.get(name, hours["*"][0]), hours["*"][1]
         else:
             o, c = old.get("open", ""), old.get("close", "")
-        lifts.append({"name": name, "state": state, "schedule": state.capitalize(), "open": o, "close": c})
+        lift = {"name": name, "state": state, "schedule": state.capitalize(), "open": o, "close": c}
+        if state == "open" and name in nor_holds:
+            lift["hold"], lift["holdNote"] = True, nor_holds[name]
+        lifts.append(lift)
 
     if lr:
         _, open_runs, groomed, runs_open, total = lr
