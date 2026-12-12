@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-12T14:39:13Z",
+ "updatedAt": "2026-12-12T15:05:44Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 12, 2026 | 4:57am",
- "groomStamp": "DECEMBER 11, 2026 | 9:25 am",
+ "groomStamp": "DECEMBER 12, 2026 | 9:05 am",
  "counts": {
   "runsOpen": 12,
   "runsTotal": 79,
-  "runsGroomed": 10,
+  "runsGroomed": 11,
   "groomTotal": 70,
   "liftsOpen": 3,
   "liftsTotal": 6
@@ -161,6 +161,10 @@
   {
    "ref": "35",
    "name": "Middle Mapmaker"
+  },
+  {
+   "ref": "44",
+   "name": "Lower Mapmaker"
   },
   {
    "ref": "29",
