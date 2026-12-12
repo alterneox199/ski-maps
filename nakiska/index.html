@@ -300,18 +300,21 @@ function liftState(name){
   return {k:'run',txt:c!=null?'Open until '+l.close:'Open',l};
 }
 const pillTxt={hold:'On hold',run:'Open',later:'Open today',done:'Done today',closed:'Closed',unknown:'—'};
-let openSet=new Set(), groomSet=new Set(), extraOpen=[], gladesOpen=false, gladesN=0, gladesAll=false;
+let openSet=new Set(), groomSet=new Set(), extraOpen=[], gladesOpen=false, gladesN=0, gladesAll=false, gladesArea=false;
 function indexStatus(){
-  openSet=new Set();groomSet=new Set();extraOpen=[];gladesOpen=false;
+  openSet=new Set();groomSet=new Set();extraOpen=[];gladesOpen=false;gladesArea=false;
   const byRef=new Map([...runs.values()].filter(r=>r.ref).map(r=>[String(r.ref).toLowerCase(),r]));
   const find=o=>runs.get(norm(o&&o.name))||(o&&o.ref?byRef.get(String(o.ref).toLowerCase()):null);
   for(const o of (S&&Array.isArray(S.openRuns)?S.openRuns:[])){
-    // "Monster Glades" is a section header on the resort's list; its glade runs are listed under it one by one as they open
-    if(norm(o&&o.name)==='MONSTERGLADES')continue;
+    // "Monster Glades" on the resort's list means the glade area is open (the section only appears then)
+    if(norm(o&&o.name)==='MONSTERGLADES'){gladesArea=true;continue}
     const r=find(o); if(r) openSet.add(r.key); else if(o&&o.name) extraOpen.push(o);
   }
   for(const o of (S&&Array.isArray(S.groomedRuns)?S.groomedRuns:[])){const r=find(o);if(r)groomSet.add(r.key)}
-  const mgAll=[...runs.values()].filter(r=>r.area==='MG');gladesN=mgAll.filter(r=>openSet.has(r.key)).length;gladesOpen=gladesN>0;gladesAll=mgAll.length>0&&gladesN===mgAll.length;
+  const mgAll=[...runs.values()].filter(r=>r.area==='MG');
+  // the whole area is open unless specific glade runs were listed
+  if(gladesArea&&!mgAll.some(r=>openSet.has(r.key)))for(const r of mgAll)openSet.add(r.key);
+  gladesN=mgAll.filter(r=>openSet.has(r.key)).length;gladesOpen=gladesN>0;gladesAll=mgAll.length>0&&gladesN===mgAll.length;
 }
 
 
@@ -583,7 +586,8 @@ function renderPanel(){
   $('liftcount').textContent=S?`${running} open now`:'';
   renderRuns();
 }
-const openCount=()=>openSet.size+extraOpen.length;
+// The glade area counts as one open run, like Nakiska's own list; individually listed glade runs count one each
+const openCount=()=>[...openSet].filter(k=>!(gladesArea&&gladesAll&&(runs.get(k)||{}).area==='MG')).length+(gladesArea&&gladesAll?1:0)+extraOpen.length;
 function rowHtml(x){return `<div class="row${x.open?'':' off'}" role="button" tabindex="0" data-k="${esc(x.key)}">${icon(x.d)}<span class="num">${esc(x.ref)}</span><span class="nm">${esc(x.name)}</span><span class="tags">${x.open&&view==='all'?'<span class="tag o">open</span>':''}${x.gr?'<span class="tag g">groomed</span>':''}${x.mapped?'':'<span class="tag">not mapped</span>'}</span></div>`}
 function renderRuns(){
   const q=norm($('q').value);

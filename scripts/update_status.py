@@ -146,9 +146,13 @@ def nak_run_tables(page, heading):
             ref_m = re.search(r"(?is)class='groomrunnum'>(.*?)</div>", row)
             ref = text_of(ref_m.group(1)).lstrip("#").strip() if ref_m else ""
             found.append({"ref": ref, "name": text_of(name_m.group(1))})
-        # A section title such as "Monster Glades" is only a header: the glade runs
-        # appear under it one by one as they open, so an empty section means none are open.
-        runs.extend(found)
+        # Nakiska lists the Monster Glades as their own section of the open-runs report.
+        # The section only appears when the glades are open; it usually has no runs under it
+        # (the whole area is open). If individual glade runs are ever listed, keep those instead.
+        if found:
+            runs.extend(found)
+        elif title and title.lower() != "nakiska":
+            runs.append({"ref": "", "name": title})
     return runs
 
 
