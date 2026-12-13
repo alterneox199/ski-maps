@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T20:35:54Z",
+ "updatedAt": "2026-12-13T21:35:53Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Sunday, December 13.",
  "note": "Sunday’s forecast is sunny, with a high between −7°C and −5°C. We’ve picked up 12 cm over the past week, with 10 runs and 4 lifts open. Lifts run 9:30 a.m.–4:30 p.m. Rundle Carpet opens at 10:30 a.m.",
@@ -19,7 +19,7 @@
   "season": 54
  },
  "temps": {
-  "current": -5,
+  "current": -4,
   "high": -7,
   "low": -12
  },
