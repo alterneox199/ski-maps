@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T17:06:10Z",
+ "updatedAt": "2026-12-14T17:36:15Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Monday, December 14.",
  "note": "Monday’s looking bright at the Quay, with sunny periods and a high near −3°C. We’ve picked up 12 cm over the past week, with 10 runs and 4 lifts open. Lifts run 9:30 a.m. to 4:30 p.m. Rundle Carpet opens at 10:30 a.m.",
@@ -20,7 +20,7 @@
  },
  "temps": {
   "current": -4,
-  "high": -5,
+  "high": -4,
   "low": -6
  },
  "lifts": [
