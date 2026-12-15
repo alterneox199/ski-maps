@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T19:35:58Z",
+ "updatedAt": "2026-12-15T21:35:57Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Tuesday, December 15.",
  "note": "We’ve picked up 12 cm over the past week, and our groomers have been busy getting the runs ready. With 10 runs and 4 lifts open, there’s a good excuse for a few laps in Banff’s backyard.",
@@ -13,13 +13,13 @@
  "snow": {
   "overnight": 0,
   "h24": 0,
-  "d7": 12,
+  "d7": 9,
   "baseLower": 30,
   "baseUpper": 35,
   "season": 54
  },
  "temps": {
-  "current": 1,
+  "current": 0,
   "high": -4,
   "low": -12
  },
