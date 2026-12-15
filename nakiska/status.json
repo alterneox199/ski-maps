@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-15T12:00:59Z",
+ "updatedAt": "2026-12-15T15:06:04Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 15, 2026 | 4:51am",
  "groomStamp": "DECEMBER 12, 2026 | 9:05 am",
  "counts": {
-  "runsOpen": 12,
+  "runsOpen": 14,
   "runsTotal": 79,
   "runsGroomed": 11,
   "groomTotal": 70,
@@ -77,6 +77,10 @@
  ],
  "openRuns": [
   {
+   "ref": "24",
+   "name": "Sweet Grass"
+  },
+  {
    "ref": "30",
    "name": "Homesteader Easy Way"
   },
@@ -107,6 +111,10 @@
   {
    "ref": "18",
    "name": "Walking Buffalo"
+  },
+  {
+   "ref": "19",
+   "name": "Upper Homesteader"
   },
   {
    "ref": "29",
