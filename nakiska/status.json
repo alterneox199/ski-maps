@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-16T15:06:01Z",
+ "updatedAt": "2026-12-16T15:36:07Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 16, 2026 | 4:25am",
- "groomStamp": "DECEMBER 12, 2026 | 9:05 am",
+ "groomStamp": "DECEMBER 16, 2026 | 9:18 am",
  "counts": {
   "runsOpen": 15,
   "runsTotal": 79,
-  "runsGroomed": 11,
+  "runsGroomed": 14,
   "groomTotal": 70,
   "liftsOpen": 4,
   "liftsTotal": 6
@@ -143,6 +143,10 @@
  ],
  "groomedRuns": [
   {
+   "ref": "24",
+   "name": "Sweet Grass"
+  },
+  {
    "ref": "30",
    "name": "Homesteader Easy Way"
   },
@@ -155,8 +159,8 @@
    "name": "Amphitheater"
   },
   {
-   "ref": "46",
-   "name": "Morley Flats"
+   "ref": "65",
+   "name": "Easy Street"
   },
   {
    "ref": "4",
@@ -169,6 +173,10 @@
   {
    "ref": "17",
    "name": "Upper Mapmaker"
+  },
+  {
+   "ref": "19",
+   "name": "Upper Homesteader"
   },
   {
    "ref": "29",
@@ -185,6 +193,10 @@
   {
    "ref": "29",
    "name": "little bear"
+  },
+  {
+   "ref": "16",
+   "name": "Whoop-Up"
   }
  ],
  "parks": {
