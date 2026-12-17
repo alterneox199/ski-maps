@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-17T12:00:51Z",
+ "updatedAt": "2026-12-17T15:05:54Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 17, 2026 | 4:13am",
- "groomStamp": "DECEMBER 16, 2026 | 9:18 am",
+ "groomStamp": "DECEMBER 17, 2026 | 9:04 am",
  "counts": {
   "runsOpen": 15,
   "runsTotal": 79,
-  "runsGroomed": 14,
+  "runsGroomed": 12,
   "groomTotal": 70,
   "liftsOpen": 4,
   "liftsTotal": 6
@@ -181,14 +181,6 @@
   {
    "ref": "29",
    "name": "Big Bear"
-  },
-  {
-   "ref": "35",
-   "name": "Middle Mapmaker"
-  },
-  {
-   "ref": "44",
-   "name": "Lower Mapmaker"
   },
   {
    "ref": "29",
