@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-18T16:05:50Z",
+ "updatedAt": "2026-12-18T17:06:02Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 18, 2026 | 9:42am",
  "groomStamp": "DECEMBER 18, 2026 | 9:48 am",
  "counts": {
-  "runsOpen": 15,
+  "runsOpen": 17,
   "runsTotal": 79,
   "runsGroomed": 13,
   "groomTotal": 70,
@@ -119,6 +119,14 @@
   {
    "ref": "19",
    "name": "Upper Homesteader"
+  },
+  {
+   "ref": "19a",
+   "name": "Eye Opener Connector"
+  },
+  {
+   "ref": "20",
+   "name": "Lower Eye Opener"
   },
   {
    "ref": "29",
