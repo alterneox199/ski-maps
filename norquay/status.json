@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-19T00:26:32Z",
+ "updatedAt": "2026-12-19T04:54:40Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Friday, December 18.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 10,
+  "runsOpen": 11,
   "runsTotal": 80,
   "runsGroomed": 8,
   "liftsOpen": 4,
@@ -13,13 +13,13 @@
  "snow": {
   "overnight": 0,
   "h24": 6,
-  "d7": 7,
+  "d7": 6,
   "baseLower": 30,
   "baseUpper": 35,
   "season": 61
  },
  "temps": {
-  "current": -1,
+  "current": 1,
   "high": -8,
   "low": -19
  },
@@ -68,8 +68,8 @@
   },
   {
    "name": "Tube Park",
-   "state": "closed",
-   "schedule": "Closed",
+   "state": "open",
+   "schedule": "Open",
    "open": "",
    "close": ""
   }
