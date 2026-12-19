@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-19T16:06:00Z",
+ "updatedAt": "2026-12-19T16:36:06Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 19, 2026 | 4:55am",
@@ -9,7 +9,7 @@
   "runsTotal": 79,
   "runsGroomed": 15,
   "groomTotal": 70,
-  "liftsOpen": 5,
+  "liftsOpen": 6,
   "liftsTotal": 6
  },
  "snow": {
@@ -68,7 +68,7 @@
   },
   {
    "name": "Ninja Magic Carpet",
-   "state": "closed",
+   "state": "open",
    "schedule": "Open Daily",
    "open": "10:30 AM",
    "close": "4:30 PM",
