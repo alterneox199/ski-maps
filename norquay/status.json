@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20T00:01:14Z",
+ "updatedAt": "2026-12-20T01:51:06Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Saturday, December 19.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
@@ -11,7 +11,7 @@
   "liftsTotal": 6
  },
  "snow": {
-  "overnight": 4,
+  "overnight": 0,
   "h24": 5,
   "d7": 11,
   "baseLower": 30,
@@ -19,7 +19,7 @@
   "season": 67
  },
  "temps": {
-  "current": -6,
+  "current": -7,
   "high": -10,
   "low": -17
  },
