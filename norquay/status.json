@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-20T18:05:38Z",
+ "updatedAt": "2026-12-20T18:35:42Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Sunday, December 20.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 16,
+  "runsOpen": 17,
   "runsTotal": 80,
   "runsGroomed": 11,
   "liftsOpen": 5,
@@ -19,7 +19,7 @@
   "season": 67
  },
  "temps": {
-  "current": -10,
+  "current": -9,
   "high": -11,
   "low": -13
  },
@@ -113,6 +113,10 @@
   },
   {
    "name": "Mystic Trail",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Banshee Glades",
    "lift": "Mystic Chair"
   },
   {
