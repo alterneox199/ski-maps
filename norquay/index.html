@@ -565,7 +565,7 @@ function renderPanel(){
   const c=(S&&S.counts)||{}, upd=S&&S.updatedAt?new Date(S.updatedAt):null, ok=upd&&!isNaN(upd);
   $('stamp').innerHTML=S?`Updated <b>${esc(ok?upd.toLocaleString('en-CA',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—')}</b>`:esc(statusMsg);
   const sn=(S&&S.snow)||{}, tp=(S&&S.temps)||{}, running=SKILIFTS.filter(n=>liftState(n).k==='run').length, nOpen=openCount();
-  const chips=S?[[`${running}/6`,'lifts open'],[`${nOpen}`,'runs open'],[`${c.runsGroomed??groomSet.size}`,'groomed'],[`${sn.h24??'–'} cm`,'new 24 h'],[`${sn.baseUpper??'–'} cm`,'upper base'],[`${tp.high??'–'}°/${tp.low??'–'}°`,'high / low']]:[];
+  const chips=S?[[`${running}/6`,'lifts open'],[`${nOpen}`,'runs open'],[`${c.runsGroomed??groomSet.size}`,'groomed'],[`${sn.h24??'–'} cm`,'new 24 h'],[`${sn.baseLower??'–'} / ${sn.baseUpper??'–'} cm`,'base lower / upper'],[`${tp.high??'–'}°/${tp.low??'–'}°`,'high / low']]:[];
   $('chips').innerHTML=chips.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');
   $('warn').textContent=[S&&ok&&!reportIsToday()?`Showing the last report (${upd.toLocaleDateString('en-CA',{timeZone:'America/Edmonton',weekday:'long',month:'long',day:'numeric'})}). Today's comes in early morning.`:'',S&&S.alert?'Norquay alert: '+S.alert:''].filter(Boolean).join(' ');
   $('tbRunsN').textContent=S?nOpen+' open':'';$('tbLiftsN').textContent=S?running+' open':'';
