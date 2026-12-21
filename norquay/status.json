@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-21T19:06:08Z",
+ "updatedAt": "2026-12-21T19:36:12Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Monday, December 21.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 17,
+  "runsOpen": 19,
   "runsTotal": 80,
   "runsGroomed": 11,
   "liftsOpen": 5,
@@ -19,7 +19,7 @@
   "season": 83
  },
  "temps": {
-  "current": -6,
+  "current": -5,
   "high": -12,
   "low": -18
  },
@@ -76,10 +76,6 @@
  ],
  "openRuns": [
   {
-   "name": "Shooting star",
-   "lift": "Spirit Chair"
-  },
-  {
    "name": "Robs Run",
    "lift": "Spirit Chair"
   },
@@ -112,6 +108,10 @@
    "lift": "Cascade Chair"
   },
   {
+   "name": "Scooter",
+   "lift": "Cascade Chair"
+  },
+  {
    "name": "Mystic Trail",
    "lift": "Mystic Chair"
   },
@@ -124,11 +124,19 @@
    "lift": "Mystic Chair"
   },
   {
+   "name": "Toni's Trees",
+   "lift": "Mystic Chair"
+  },
+  {
    "name": "Crosby's Run",
    "lift": "Mystic Chair"
   },
   {
    "name": "Silver Legacy",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Norquay 90 Glades",
    "lift": "Mystic Chair"
   },
   {
