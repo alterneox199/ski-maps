@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-21T18:05:45Z",
+ "updatedAt": "2026-12-21T19:06:07Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 21, 2026 | 8:29am",
  "groomStamp": "DECEMBER 21, 2026 | 9:02 am",
  "counts": {
-  "runsOpen": 17,
+  "runsOpen": 21,
   "runsTotal": 79,
   "runsGroomed": 15,
   "groomTotal": 70,
@@ -143,6 +143,22 @@
   {
    "ref": "29",
    "name": "little bear"
+  },
+  {
+   "ref": "13",
+   "name": "Little Hunter"
+  },
+  {
+   "ref": "14",
+   "name": "Bull's Head"
+  },
+  {
+   "ref": "15",
+   "name": "Red Crow"
+  },
+  {
+   "ref": "32",
+   "name": "Arrow"
   },
   {
    "ref": "",
