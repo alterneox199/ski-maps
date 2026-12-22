@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-22T13:36:11Z",
+ "updatedAt": "2026-12-22T15:36:00Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Tuesday, December 22.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 23,
+  "runsOpen": 27,
   "runsTotal": 80,
   "runsGroomed": 11,
   "liftsOpen": 5,
@@ -132,6 +132,10 @@
    "lift": "Mystic Chair"
   },
   {
+   "name": "Giver Grandi",
+   "lift": "Mystic Chair"
+  },
+  {
    "name": "Banshee Glades",
    "lift": "Mystic Chair"
   },
@@ -153,6 +157,18 @@
   },
   {
    "name": "Norquay 90 Glades",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Black Magic",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Kapoof",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Last Chance",
    "lift": "Mystic Chair"
   },
   {

@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-22T14:35:57Z",
+ "updatedAt": "2026-12-22T15:36:00Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 22, 2026 | 8:23am",
- "groomStamp": "DECEMBER 21, 2026 | 9:02 am",
+ "groomStamp": "DECEMBER 22, 2026 | 9:15 am",
  "counts": {
-  "runsOpen": 21,
+  "runsOpen": 22,
   "runsTotal": 79,
   "runsGroomed": 15,
   "groomTotal": 70,
@@ -79,6 +79,10 @@
   {
    "ref": "24",
    "name": "Sweet Grass"
+  },
+  {
+   "ref": "25a",
+   "name": "Upper Sundance"
   },
   {
    "ref": "30",
