@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-23T19:05:56Z",
+ "updatedAt": "2026-12-23T20:35:58Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 23, 2026 | 5:01am",
  "groomStamp": "DECEMBER 23, 2026 | 9:07 am",
  "counts": {
-  "runsOpen": 23,
+  "runsOpen": 27,
   "runsTotal": 79,
   "runsGroomed": 17,
   "groomTotal": 70,
@@ -115,6 +115,22 @@
   {
    "ref": "5",
    "name": "Grand Trunk"
+  },
+  {
+   "ref": "8",
+   "name": "Old Sun"
+  },
+  {
+   "ref": "9",
+   "name": "Rustler"
+  },
+  {
+   "ref": "11",
+   "name": "Whiskey Gap"
+  },
+  {
+   "ref": "12",
+   "name": "Gold Rush"
   },
   {
    "ref": "17",
