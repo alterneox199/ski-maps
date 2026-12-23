@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-23T15:05:48Z",
+ "updatedAt": "2026-12-23T16:05:55Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Wednesday, December 23.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 29,
+  "runsOpen": 27,
   "runsTotal": 80,
   "runsGroomed": 11,
   "liftsOpen": 5,
@@ -101,14 +101,6 @@
   },
   {
    "name": "Rays Run",
-   "lift": "Spirit Chair"
-  },
-  {
-   "name": "Abracadabra pitch",
-   "lift": "Spirit Chair"
-  },
-  {
-   "name": "Abracadabra lower",
    "lift": "Spirit Chair"
   },
   {
