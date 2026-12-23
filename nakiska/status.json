@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-23T20:35:58Z",
+ "updatedAt": "2026-12-23T21:35:55Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 23, 2026 | 5:01am",
  "groomStamp": "DECEMBER 23, 2026 | 9:07 am",
  "counts": {
-  "runsOpen": 27,
+  "runsOpen": 30,
   "runsTotal": 79,
   "runsGroomed": 17,
   "groomTotal": 70,
@@ -169,6 +169,14 @@
    "name": "little bear"
   },
   {
+   "ref": "6b",
+   "name": "Lower Eagle Tail"
+  },
+  {
+   "ref": "6a",
+   "name": "Eagle Tail Connector"
+  },
+  {
    "ref": "13",
    "name": "Little Hunter"
   },
@@ -179,6 +187,10 @@
   {
    "ref": "15",
    "name": "Red Crow"
+  },
+  {
+   "ref": "7",
+   "name": "Bobtail"
   },
   {
    "ref": "32",
