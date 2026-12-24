@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-24T12:01:00Z",
+ "updatedAt": "2026-12-24T14:35:58Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Thursday, December 24.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 28,
+  "runsOpen": 40,
   "runsTotal": 80,
-  "runsGroomed": 11,
+  "runsGroomed": 15,
   "liftsOpen": 5,
   "liftsTotal": 6
  },
@@ -19,7 +19,7 @@
   "season": 92
  },
  "temps": {
-  "current": -6,
+  "current": -5,
   "high": -6,
   "low": -12
  },
@@ -75,6 +75,54 @@
   }
  ],
  "openRuns": [
+  {
+   "name": "North American",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Memorial Bowl",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "The Lone Pine",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "The Chute",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Henderson's Turn",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Robinson's Return",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Widowmaker",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Big Line",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "T10 Pitch",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Rudy's Alley",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "LPE",
+   "lift": "North American Chair"
+  },
+  {
+   "name": "Tunnel Traverse",
+   "lift": "North American Chair"
+  },
   {
    "name": "Shooting star",
    "lift": "Spirit Chair"
@@ -186,11 +234,19 @@
  ],
  "groomedRuns": [
   {
+   "name": "Shooting star",
+   "lift": "Spirit Chair"
+  },
+  {
    "name": "Spirit traverse",
    "lift": "Spirit Chair"
   },
   {
    "name": "Robs Run",
+   "lift": "Spirit Chair"
+  },
+  {
+   "name": "Cascade Connector",
    "lift": "Spirit Chair"
   },
   {
@@ -214,7 +270,15 @@
    "lift": "Cascade Chair"
   },
   {
+   "name": "Scooter",
+   "lift": "Cascade Chair"
+  },
+  {
    "name": "Mystic Trail",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Giver Grandi",
    "lift": "Mystic Chair"
   },
   {
