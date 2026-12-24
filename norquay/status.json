@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-24T14:35:58Z",
+ "updatedAt": "2026-12-24T15:05:44Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Thursday, December 24.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 40,
+  "runsOpen": 41,
   "runsTotal": 80,
-  "runsGroomed": 15,
+  "runsGroomed": 17,
   "liftsOpen": 5,
   "liftsTotal": 6
  },
@@ -19,7 +19,7 @@
   "season": 92
  },
  "temps": {
-  "current": -5,
+  "current": -3,
   "high": -6,
   "low": -12
  },
@@ -220,6 +220,10 @@
    "lift": "Mystic Chair"
   },
   {
+   "name": "Crazy Canuck",
+   "lift": "Mystic Chair"
+  },
+  {
    "name": "Last Chance",
    "lift": "Mystic Chair"
   },
@@ -287,6 +291,14 @@
   },
   {
    "name": "Silver Legacy",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Stoney Trail",
+   "lift": "Mystic Chair"
+  },
+  {
+   "name": "Deerfoot Trail",
    "lift": "Mystic Chair"
   },
   {
