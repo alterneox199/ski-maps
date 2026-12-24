@@ -1,13 +1,13 @@
 {
- "updatedAt": "2026-12-24T14:05:53Z",
+ "updatedAt": "2026-12-24T15:35:49Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 24, 2026 | 5:01am",
- "groomStamp": "DECEMBER 23, 2026 | 9:07 am",
+ "groomStamp": "DECEMBER 24, 2026 | 9:22 am",
  "counts": {
   "runsOpen": 30,
   "runsTotal": 79,
-  "runsGroomed": 17,
+  "runsGroomed": 18,
   "groomTotal": 70,
   "liftsOpen": 4,
   "liftsTotal": 6
@@ -225,6 +225,10 @@
   {
    "ref": "45",
    "name": "Amphitheater"
+  },
+  {
+   "ref": "46",
+   "name": "Morley Flats"
   },
   {
    "ref": "65",
