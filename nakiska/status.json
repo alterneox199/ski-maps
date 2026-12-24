@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-24T15:35:49Z",
+ "updatedAt": "2026-12-24T17:40:42Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 24, 2026 | 5:01am",
  "groomStamp": "DECEMBER 24, 2026 | 9:22 am",
  "counts": {
-  "runsOpen": 30,
+  "runsOpen": 31,
   "runsTotal": 79,
   "runsGroomed": 18,
   "groomTotal": 70,
@@ -155,6 +155,10 @@
   {
    "ref": "29",
    "name": "Big Bear"
+  },
+  {
+   "ref": "34",
+   "name": "Upper Eye Opener"
   },
   {
    "ref": "35",
