@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T13:06:07Z",
+ "updatedAt": "2026-12-25T15:05:58Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Friday, December 25.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
@@ -7,7 +7,7 @@
   "runsOpen": 44,
   "runsTotal": 80,
   "runsGroomed": 17,
-  "liftsOpen": 5,
+  "liftsOpen": 6,
   "liftsTotal": 6
  },
  "snow": {
@@ -19,15 +19,15 @@
   "season": 92
  },
  "temps": {
-  "current": -12,
+  "current": -10,
   "high": -7,
   "low": -12
  },
  "lifts": [
   {
    "name": "North American Chair",
-   "state": "closed",
-   "schedule": "Closed",
+   "state": "open",
+   "schedule": "Open",
    "open": "9:30 AM",
    "close": "4:30 PM"
   },
