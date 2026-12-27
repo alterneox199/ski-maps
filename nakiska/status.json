@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27T15:05:49Z",
+ "updatedAt": "2026-12-27T16:05:58Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 27, 2026 | 5:03am",
@@ -9,7 +9,7 @@
   "runsTotal": 79,
   "runsGroomed": 19,
   "groomTotal": 70,
-  "liftsOpen": 4,
+  "liftsOpen": 5,
   "liftsTotal": 6
  },
  "snow": {
@@ -28,7 +28,7 @@
  "lifts": [
   {
    "name": "Olympic Chair",
-   "state": "closed",
+   "state": "open",
    "schedule": "Open Weekends",
    "open": "10:00 AM",
    "close": "3:00 PM",
@@ -284,7 +284,7 @@
   }
  ],
  "parks": {
-  "tube": "CLOSED",
+  "tube": "OPEN",
   "rail": "CLOSED"
  }
 }
