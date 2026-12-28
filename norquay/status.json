@@ -1,10 +1,10 @@
 {
- "updatedAt": "2026-12-28T14:36:11Z",
+ "updatedAt": "2026-12-28T16:05:55Z",
  "source": "banffnorquay.com",
  "reportStamp": "Conditions update for Monday, December 28.",
  "note": "Mystic is scheduled to open this weekend! With 10 runs and 4 lifts already open, there’s a good excuse for a few laps in Banff’s backyard.",
  "counts": {
-  "runsOpen": 43,
+  "runsOpen": 44,
   "runsTotal": 80,
   "runsGroomed": 17,
   "liftsOpen": 6,
@@ -124,19 +124,15 @@
    "lift": "North American Chair"
   },
   {
-   "name": "Constellation",
-   "lift": "Spirit Chair"
-  },
-  {
-   "name": "Elves' Alley",
-   "lift": "Spirit Chair"
-  },
-  {
    "name": "Shooting star",
    "lift": "Spirit Chair"
   },
   {
    "name": "Spirit traverse",
+   "lift": "Spirit Chair"
+  },
+  {
+   "name": "Robs Run",
    "lift": "Spirit Chair"
   },
   {
@@ -164,11 +160,19 @@
    "lift": "Sundance Carpet"
   },
   {
+   "name": "Express Way",
+   "lift": "Cascade Chair"
+  },
+  {
    "name": "Zoomer",
    "lift": "Cascade Chair"
   },
   {
    "name": "Cascade",
+   "lift": "Cascade Chair"
+  },
+  {
+   "name": "Valley of 10",
    "lift": "Cascade Chair"
   },
   {
