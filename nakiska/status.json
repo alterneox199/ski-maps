@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-31T15:06:02Z",
+ "updatedAt": "2026-12-31T16:05:54Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 31, 2026 | 4:33am",
  "groomStamp": "DECEMBER 31, 2026 | 8:57 am",
  "counts": {
-  "runsOpen": 31,
+  "runsOpen": 32,
   "runsTotal": 79,
   "runsGroomed": 19,
   "groomTotal": 70,
@@ -191,6 +191,10 @@
   {
    "ref": "15",
    "name": "Red Crow"
+  },
+  {
+   "ref": "16",
+   "name": "Whoop-Up"
   },
   {
    "ref": "7",
