@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-31T16:05:54Z",
+ "updatedAt": "2026-12-31T16:35:58Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "DECEMBER 31, 2026 | 4:33am",
  "groomStamp": "DECEMBER 31, 2026 | 8:57 am",
  "counts": {
-  "runsOpen": 32,
+  "runsOpen": 33,
   "runsTotal": 79,
   "runsGroomed": 19,
   "groomTotal": 70,
@@ -197,6 +197,10 @@
    "name": "Whoop-Up"
   },
   {
+   "ref": "23",
+   "name": "Maverick"
+  },
+  {
    "ref": "7",
    "name": "Bobtail"
   },
@@ -288,7 +292,7 @@
   }
  ],
  "parks": {
-  "tube": "CLOSED",
+  "tube": "OPEN",
   "rail": "CLOSED"
  }
 }
