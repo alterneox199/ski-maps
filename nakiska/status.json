@@ -1,8 +1,8 @@
 {
- "updatedAt": "2027-01-01T06:31:29Z",
+ "updatedAt": "2027-01-01T12:00:54Z",
  "source": "skinakiska.com",
  "alert": "",
- "reportStamp": "DECEMBER 31, 2026 | 4:33am",
+ "reportStamp": "JANUARY 1, 2027 | 4:32am",
  "groomStamp": "DECEMBER 31, 2026 | 10:56 am",
  "counts": {
   "runsOpen": 33,
@@ -20,10 +20,10 @@
   "season": 108
  },
  "temps": {
-  "upperHigh": -7,
-  "upperLow": -8,
-  "lowerHigh": -2,
-  "lowerLow": -6
+  "upperHigh": -8,
+  "upperLow": -10,
+  "lowerHigh": -3,
+  "lowerLow": -12
  },
  "lifts": [
   {
