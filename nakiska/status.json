@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T20:05:59Z",
+ "updatedAt": "2027-01-01T22:35:52Z",
  "source": "skinakiska.com",
  "alert": "",
  "reportStamp": "JANUARY 1, 2027 | 4:32am",
@@ -296,7 +296,7 @@
   }
  ],
  "parks": {
-  "tube": "OPEN",
+  "tube": "CLOSED",
   "rail": "CLOSED"
  }
 }
