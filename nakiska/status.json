@@ -1,15 +1,15 @@
 {
- "updatedAt": "2027-01-02T05:51:57Z",
+ "updatedAt": "2027-01-02T12:00:57Z",
  "source": "skinakiska.com",
  "alert": "",
- "reportStamp": "JANUARY 1, 2027 | 5:49pm",
+ "reportStamp": "JANUARY 2, 2027 | 4:29am",
  "groomStamp": "JANUARY 1, 2027 | 8:58 am",
  "counts": {
   "runsOpen": 33,
   "runsTotal": 79,
   "runsGroomed": 20,
   "groomTotal": 70,
-  "liftsOpen": 6,
+  "liftsOpen": 4,
   "liftsTotal": 6
  },
  "snow": {
@@ -17,22 +17,22 @@
   "h24": 0,
   "h48": 0,
   "d7": 0,
-  "season": 108
+  "season": 104
  },
  "temps": {
   "upperHigh": -8,
   "upperLow": -10,
   "lowerHigh": -3,
-  "lowerLow": -12
+  "lowerLow": -11
  },
  "lifts": [
   {
    "name": "Olympic Chair",
-   "state": "open",
+   "state": "closed",
    "schedule": "Open Weekends",
    "open": "10:00 AM",
    "close": "3:00 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Gold Chair",
@@ -40,7 +40,7 @@
    "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:00 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Silver Chair",
@@ -48,7 +48,7 @@
    "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Bronze Chair",
@@ -56,7 +56,7 @@
    "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Monster Magic Carpet",
@@ -64,15 +64,15 @@
    "schedule": "Open Daily",
    "open": "9:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   },
   {
    "name": "Ninja Magic Carpet",
-   "state": "open",
+   "state": "closed",
    "schedule": "Open Daily",
    "open": "10:30 AM",
    "close": "4:30 PM",
-   "live": false
+   "live": true
   }
  ],
  "openRuns": [
